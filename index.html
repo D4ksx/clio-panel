@@ -133,9 +133,9 @@ button.pill:hover { color: var(--ink); }
   .alert .t { font-size: 16px; } .alert .codes { font-size: 13px; }
 }
 /* tablet horizontal a pantalla completa: hueco abajo a la derecha del tamaño de la ventana flotante de Google Maps
-   (medida en la tablet: ~184 × 244 puntos, a ~6 del borde derecho y ~20 del inferior). Arriba del hueco va solo el
-   aviso con «Quitar espacio». El ancho (--hole-w) y las alturas exactas de las filas los calcula layoutHole() en el JS,
-   para que el hueco mida lo mismo con o sin alerta de fallas. */
+   (medida con regla en la tablet, ver layoutHole() en el JS). Arriba del hueco va solo el aviso con «Quitar espacio».
+   El ancho (--hole-w, --hole-mr) y las alturas exactas de las filas los calcula layoutHole(), para que el hueco
+   mida lo mismo con o sin alerta de fallas. */
 @media (orientation: landscape) and (min-width: 940px) {
   #holeBtn { display: inline-grid; }
   .drive-grid.reserve {
@@ -149,6 +149,7 @@ button.pill:hover { color: var(--ink); }
       "rpm rpm rpm speed speed speed note" "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
   }
   .drive-grid.reserve .hole, .drive-grid.reserve .hole-note { display: flex; }
+  .drive-grid.reserve .hole { margin-right: var(--hole-mr, 0px); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .drive-grid { gap: 8px; padding: 8px 10px 10px; }
@@ -1534,22 +1535,26 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   $('editBtn').onclick = () => { editing = !editing; $('destForm').hidden = true; renderNav(); };
 
   // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa).
-  // Tamaño de la ventana en la tablet, medido en las fotos: ~184 × 244 puntos, a ~6 del borde derecho y ~20 del
-  // inferior. El hueco le deja ~10 puntos de margen a la izquierda y arriba; mide lo mismo con o sin alerta.
-  const HOLE_W = 184, HOLE_H = 258;
+  // Medidas tomadas con regla en la tablet (pantalla de 22 cm de ancho, sin contar el borde de 1 cm por lado):
+  // la ventana va de 18 a 21,5 cm desde el borde izquierdo de la pantalla (3,5 cm de ancho, a 0,5 cm del borde
+  // derecho) y su base coincide con la base de los tacómetros. Alto: 1 cm menos que el hueco anterior de 258 px.
+  // El hueco mide exactamente eso y no cambia con la alerta de fallas.
+  const SCREEN_CM = 22, PIP_X0_CM = 18, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - cm;
   const wideLandscape = matchMedia('(orientation: landscape) and (min-width: 940px)');
   let reserve = store.get('clio-hole', '0') === '1';
   function layoutHole() {
     const g = $('view-drive');
     if (!reserve || !wideLandscape.matches) { g.style.gridTemplateRows = ''; return; }
-    g.style.setProperty('--hole-w', HOLE_W + 'px');
     g.style.gridTemplateRows = '';   // medir la alerta con su alto natural (no estirada por las filas anteriores)
     const cs = getComputedStyle(g), gap = parseFloat(cs.rowGap) || 12, al = $('alert');
+    const W = window.innerWidth, cm = W / SCREEN_CM, padR = parseFloat(cs.paddingRight) || 0;
+    g.style.setProperty('--hole-w', (W - padR - PIP_X0_CM * cm).toFixed(1) + 'px');                 // la columna empieza a 18 cm
+    g.style.setProperty('--hole-mr', Math.max(0, W - PIP_X1_CM * cm - padR).toFixed(1) + 'px');     // y el hueco termina a 21,5 cm
     let D = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (!al.hidden) D -= al.offsetHeight + gap;
     // tacómetros grandes : pequeños = 1,55 : 1 (como sin hueco); la fila intermedia completa el alto del hueco
     const small = (D - gap) / 2.55, big = D - gap - small;
-    const mid = Math.max(0, HOLE_H - gap - small), top = Math.max(0, big - gap - mid);
+    const mid = Math.max(0, PIP_H_PX(cm) - gap - small), top = Math.max(0, big - gap - mid);
     g.style.gridTemplateRows = (al.hidden ? '' : 'auto ') + `${top.toFixed(1)}px ${mid.toFixed(1)}px ${small.toFixed(1)}px`;
   }
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => layoutHole()); ro.observe($('view-drive')); ro.observe($('alert')); }
