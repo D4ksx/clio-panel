@@ -132,20 +132,23 @@ button.pill:hover { color: var(--ink); }
   .alert button { display: none; }   /* en la franja se toca la alerta completa para ver el detalle */
   .alert .t { font-size: 16px; } .alert .codes { font-size: 13px; }
 }
-/* tablet horizontal a pantalla completa: columna libre a la derecha para la ventana flotante de Google Maps.
-   Android la pone pegada al borde derecho (abajo por defecto, arriba si se arrastra) y es más alta que ancha:
-   en la tablet de 1000 puntos de ancho mide ~190 × 255, de ahí el ancho de la columna (22 % de la pantalla).
-   La alerta de fallas queda a la izquierda, así no cambia el espacio. */
+/* tablet horizontal a pantalla completa: hueco abajo a la derecha del tamaño de la ventana flotante de Google Maps
+   (medida en la tablet: ~184 × 244 puntos, a ~6 del borde derecho y ~20 del inferior). Arriba del hueco va solo el
+   aviso con «Quitar espacio». El ancho (--hole-w) y las alturas exactas de las filas los calcula layoutHole() en el JS,
+   para que el hueco mida lo mismo con o sin alerta de fallas. */
 @media (orientation: landscape) and (min-width: 940px) {
   #holeBtn { display: inline-grid; }
   .drive-grid.reserve {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) clamp(200px, 22vw, 320px);
-    grid-template-areas: "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
+    grid-template-columns: repeat(6, minmax(0, 1fr)) var(--hole-w, 184px);
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, .35fr) minmax(0, 1fr);
+    grid-template-areas: "rpm rpm rpm speed speed speed note" "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
   }
   .drive-grid.reserve.has-alert {
-    grid-template-areas: "alert alert alert alert alert alert hole" "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
+    grid-template-rows: auto minmax(0, 1.2fr) minmax(0, .35fr) minmax(0, 1fr);
+    grid-template-areas: "alert alert alert alert alert alert alert"
+      "rpm rpm rpm speed speed speed note" "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
   }
-  .drive-grid.reserve .hole { display: flex; justify-content: flex-start; padding-top: 18px; }
+  .drive-grid.reserve .hole, .drive-grid.reserve .hole-note { display: flex; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .drive-grid { gap: 8px; padding: 8px 10px 10px; }
@@ -207,16 +210,19 @@ button.pill:hover { color: var(--ink); }
 .m-s { display: flex; align-items: center; gap: 5px; min-height: 18px; color: var(--ink-2); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 
 .hole {
-  grid-area: hole; display: none; min-width: 0; min-height: 0; flex-direction: column; align-items: center; justify-content: center;
-  gap: 6px; padding: 12px; border: 1.5px dashed var(--baseline); border-radius: 18px; color: var(--muted); font-size: 13px; text-align: center;
+  grid-area: hole; display: none; min-width: 0; min-height: 0; align-items: center; justify-content: center; padding: 8px;
+  border: 1.5px dashed var(--baseline); border-radius: 14px; color: var(--muted); font-size: 12px; text-align: center;
 }
-.hole svg { width: 28px; height: 28px; flex: none; color: var(--ink-2); }
-.hole b { color: var(--ink-2); font-weight: 600; }
-.hole button {
-  margin-top: 4px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+.hole-note {
+  grid-area: note; display: none; min-width: 0; min-height: 0; overflow: hidden; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.3; text-align: center;
+}
+.hole-note b { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.hole-note button {
+  margin-top: 2px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
   color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.hole button:hover { color: var(--ink); }
+.hole-note button:hover { color: var(--ink); }
 
 /* ---------- ventana "Ir a…" ---------- */
 .sheet {
@@ -433,12 +439,12 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   <div class="mini-row">
     <div class="mini" id="m-thr"></div><div class="mini" id="m-cool"></div><div class="mini" id="m-batt"></div>
   </div>
-  <div class="hole" id="hole">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></svg>
-    <b>Espacio para el mapa flotante</b>
-    <span>La ventana de Google Maps va en esta columna, abajo o arriba</span>
+  <div class="hole-note" id="holeNote">
+    <b>Espacio para Google Maps</b>
+    <span>La ventana flotante va justo debajo</span>
     <button type="button" id="holeOff">Quitar espacio</button>
   </div>
+  <div class="hole" id="hole" aria-hidden="true">Mapa flotante</div>
 </main>
 
 <!-- ===================== INFORMACIÓN ===================== -->
@@ -1398,6 +1404,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     const show = n > 0 || milOn;
     $('alert').hidden = !show;
     $('view-drive').classList.toggle('has-alert', show);
+    layoutHole();
     if (show) {
       $('alertTitle').textContent = n ? 'Check engine · ' + txt : 'Luz check engine encendida';
       $('alertCodes').innerHTML = n
@@ -1526,12 +1533,32 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   };
   $('editBtn').onclick = () => { editing = !editing; $('destForm').hidden = true; renderNav(); };
 
-  // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa)
+  // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa).
+  // Tamaño de la ventana en la tablet, medido en las fotos: ~184 × 244 puntos, a ~6 del borde derecho y ~20 del
+  // inferior. El hueco le deja ~10 puntos de margen a la izquierda y arriba; mide lo mismo con o sin alerta.
+  const HOLE_W = 184, HOLE_H = 258;
+  const wideLandscape = matchMedia('(orientation: landscape) and (min-width: 940px)');
   let reserve = store.get('clio-hole', '0') === '1';
+  function layoutHole() {
+    const g = $('view-drive');
+    if (!reserve || !wideLandscape.matches) { g.style.gridTemplateRows = ''; return; }
+    g.style.setProperty('--hole-w', HOLE_W + 'px');
+    g.style.gridTemplateRows = '';   // medir la alerta con su alto natural (no estirada por las filas anteriores)
+    const cs = getComputedStyle(g), gap = parseFloat(cs.rowGap) || 12, al = $('alert');
+    let D = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (!al.hidden) D -= al.offsetHeight + gap;
+    // tacómetros grandes : pequeños = 1,55 : 1 (como sin hueco); la fila intermedia completa el alto del hueco
+    const small = (D - gap) / 2.55, big = D - gap - small;
+    const mid = Math.max(0, HOLE_H - gap - small), top = Math.max(0, big - gap - mid);
+    g.style.gridTemplateRows = (al.hidden ? '' : 'auto ') + `${top.toFixed(1)}px ${mid.toFixed(1)}px ${small.toFixed(1)}px`;
+  }
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => layoutHole()); ro.observe($('view-drive')); ro.observe($('alert')); }
+  wideLandscape.addEventListener('change', layoutHole);
   function setReserve(on) {
     reserve = on; store.set('clio-hole', on ? '1' : '0');
     $('view-drive').classList.toggle('reserve', on);
     $('holeBtn').setAttribute('aria-pressed', on);
+    layoutHole();
   }
   $('holeBtn').onclick = () => setReserve(!reserve);
   $('holeOff').onclick = () => setReserve(false);
