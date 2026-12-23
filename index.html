@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>Clio II</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --surface-2: #232321;
+  --surface-3: #2c2c2a;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --baseline: #383835;
+  --border: rgba(255,255,255,0.10);
+  --s1: #3987e5;
+  --track: #183150;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+  background: var(--page); color: var(--ink); font: 14px/1.4 var(--font); -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- barra superior ---------- */
+.topbar {
+  flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  border-bottom: 1px solid var(--border); background: var(--page);
+}
+.brand { display: flex; align-items: baseline; gap: 6px; margin-right: 4px; white-space: nowrap; }
+.brand b { font-size: 15px; font-weight: 650; }
+.brand span { color: var(--muted); font-size: 12px; }
+.tabs { display: flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.tab { border: 0; background: transparent; color: var(--ink-2); font-weight: 600; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--surface-3); color: var(--ink); }
+.spacer { flex: 1; }
+.pill, .chip-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border: 1px solid var(--border);
+  border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 13px; white-space: nowrap;
+}
+.pill { padding-left: 12px; }
+.chip-btn, button.pill { cursor: pointer; }
+button.pill:hover { color: var(--ink); }
+.chip-btn:hover { color: var(--ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.pill.good .dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.pill.warning .dot { background: var(--warning); animation: pulse 1s infinite; }
+.pill.critical .dot { background: var(--critical); }
+@keyframes pulse { 50% { opacity: .3; } }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border: 1px solid var(--border);
+  border-radius: 9px; background: var(--surface); color: var(--ink-2); cursor: pointer;
+}
+.icon-btn:hover { color: var(--ink); }
+.icon-btn[aria-pressed="false"] { color: var(--muted); }
+.icon-btn svg { width: 18px; height: 18px; }
+.nav-btn { color: var(--ink); font-weight: 600; }
+.nav-btn svg { width: 18px; height: 18px; color: var(--s1); }
+#holeBtn { display: none; }
+@media (max-width: 720px) {
+  .brand, #connTxt, .chip-btn .tx { display: none; }
+  .topbar { gap: 8px; padding: 8px 10px; }
+  .tab { padding: 7px 10px; }
+  .pill { padding: 9px; } .chip-btn { padding: 5px; }
+}
+@media (max-width: 520px) { #fsBtn { display: none; } }
+@media (max-width: 440px) { .tab { padding: 7px 8px; } }
+
+/* iconos de estado (siempre con etiqueta de texto al lado) */
+.ic {
+  font-style: normal; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font-size: 11px; font-weight: 800; line-height: 1; color: #fff; background: var(--muted); flex: none;
+}
+.good > .ic { background: var(--good); }
+.warning > .ic { background: var(--warning); color: #0b0b0b; }
+.serious > .ic { background: var(--serious); }
+.critical > .ic { background: var(--critical); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+
+/* ---------- pestaña Conducción ---------- */
+.drive-grid {
+  flex: 1; min-height: 0; display: grid; gap: 12px; padding: 12px 16px 16px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-areas: "rpm rpm rpm speed speed speed" "thr thr cool cool batt batt";
+}
+.drive-grid.has-alert {
+  grid-template-rows: auto minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-areas: "alert alert alert alert alert alert" "rpm rpm rpm speed speed speed" "thr thr cool cool batt batt";
+}
+@media (orientation: portrait) {
+  .drive-grid {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .72fr);
+    grid-template-areas: "rpm rpm rpm rpm rpm rpm" "speed speed speed speed speed speed" "thr thr cool cool batt batt";
+  }
+  .drive-grid.has-alert {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, .72fr);
+    grid-template-areas: "alert alert alert alert alert alert" "rpm rpm rpm rpm rpm rpm" "speed speed speed speed speed speed" "thr thr cool cool batt batt";
+  }
+}
+/* franja angosta (pantalla dividida de Android, 1/3 de la tablet): RPM y velocidad grandes, el resto en fichas compactas */
+@media (orientation: portrait) and (max-width: 600px) {
+  .drive-grid {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: "rpm rpm rpm rpm rpm rpm" "speed speed speed speed speed speed" "mini mini mini mini mini mini";
+    gap: 10px; padding: 10px;
+  }
+  .drive-grid.has-alert {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: "alert alert alert alert alert alert" "rpm rpm rpm rpm rpm rpm" "speed speed speed speed speed speed" "mini mini mini mini mini mini";
+  }
+  #d-thr, #d-cool, #d-batt { display: none; }
+  .drive-grid .mini-row { display: grid; }
+  .alert { padding: 10px 12px; gap: 10px; } .alert .big-ic { width: 32px; height: 32px; font-size: 18px; }
+  .alert button { display: none; }   /* en la franja se toca la alerta completa para ver el detalle */
+  .alert .t { font-size: 16px; } .alert .codes { font-size: 13px; }
+}
+/* tablet horizontal a pantalla completa: hueco abajo a la derecha para la ventana flotante de Google Maps */
+@media (orientation: landscape) and (min-width: 940px) {
+  #holeBtn { display: inline-grid; }
+  .drive-grid.reserve {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas: "rpm rpm rpm rpm rpm rpm speed speed speed speed speed speed" "thr thr thr cool cool cool batt batt batt hole hole hole";
+  }
+  .drive-grid.reserve.has-alert {
+    grid-template-areas: "alert alert alert alert alert alert alert alert alert alert alert alert"
+      "rpm rpm rpm rpm rpm rpm speed speed speed speed speed speed" "thr thr thr cool cool cool batt batt batt hole hole hole";
+  }
+  .drive-grid.reserve .hole { display: flex; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .drive-grid { gap: 8px; padding: 8px 10px 10px; }
+}
+.dial {
+  min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; transition: opacity .4s;
+}
+#d-rpm { grid-area: rpm; } #d-speed { grid-area: speed; } #d-thr { grid-area: thr; } #d-cool { grid-area: cool; } #d-batt { grid-area: batt; }
+.dial svg { width: 100%; height: 100%; display: block; }
+.dial svg text { font-family: var(--font); }
+.dial.stale { opacity: .35; }
+.d-track { fill: none; stroke: var(--track); stroke-width: 18; stroke-linecap: round; }
+.d-zone { fill: none; stroke-width: 4; stroke-linecap: round; }
+.d-val { fill: none; stroke-width: 18; stroke-linecap: round; }
+.d-dot { stroke: var(--surface); stroke-width: 3; }
+.d-tick { stroke: var(--muted); stroke-linecap: round; }
+.d-lbl { fill: var(--muted); font-size: 14px; text-anchor: middle; dominant-baseline: central; }
+.d-title { fill: var(--ink-2); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-anchor: middle; }
+.d-num { fill: var(--ink); font-size: 60px; font-weight: 650; text-anchor: middle; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.d-unit { fill: var(--muted); font-size: 16px; text-anchor: middle; }
+.d-stat { font-size: 16px; font-weight: 650; text-anchor: middle; }
+.d-stat-t { fill: var(--ink-2); }
+
+.alert {
+  grid-area: alert; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; cursor: pointer;
+  background: color-mix(in srgb, var(--critical) 18%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--critical) 55%, transparent);
+}
+.alert .big-ic {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--critical); color: #fff; font-weight: 800; font-size: 22px;
+}
+.alert .body { min-width: 0; flex: 1; }
+.alert .t { font-size: clamp(16px, 2.2vw, 22px); font-weight: 700; }
+.alert .codes {
+  display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--ink-2); font-size: clamp(13px, 1.6vw, 17px);
+  max-height: 2.9em; overflow: hidden;
+}
+.alert .codes b { color: var(--ink); margin-right: 6px; }
+.alert button {
+  flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+  padding: 8px 14px; cursor: pointer; font-weight: 600;
+}
+.alert.flash { animation: flash .45s ease-in-out 8 alternate; }
+@keyframes flash { to { background: color-mix(in srgb, var(--critical) 48%, var(--surface)); } }
+
+.mini-row { grid-area: mini; display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mini {
+  min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 10px 10px 9px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; transition: opacity .4s;
+}
+.mini.stale { opacity: .35; }
+.m-t { color: var(--ink-2); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-v { font-size: clamp(24px, 8vw, 34px); font-weight: 650; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-v small { margin-left: 3px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.m-bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.m-bar i { display: block; width: 0; height: 100%; border-radius: 3px; background: var(--s1); }
+.m-s { display: flex; align-items: center; gap: 5px; min-height: 18px; color: var(--ink-2); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+
+.hole {
+  grid-area: hole; display: none; min-width: 0; min-height: 0; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 12px; border: 1.5px dashed var(--baseline); border-radius: 18px; color: var(--muted); font-size: 13px; text-align: center;
+}
+.hole svg { width: 28px; height: 28px; flex: none; color: var(--ink-2); }
+.hole b { color: var(--ink-2); font-weight: 600; }
+.hole button {
+  margin-top: 4px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+  color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.hole button:hover { color: var(--ink); }
+
+/* ---------- ventana "Ir a…" ---------- */
+.sheet {
+  width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.5);
+}
+.sheet::backdrop { background: rgba(0,0,0,.6); }
+.sheet-in { display: flex; flex-direction: column; gap: 16px; padding: 18px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-head h2 { margin: 0; font-size: 20px; font-weight: 700; }
+.sheet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.sheet .seg button { padding: 9px 16px; font-size: 14px; }
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.dest-wrap { position: relative; min-width: 0; }
+.dest {
+  display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 16px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); text-decoration: none;
+}
+a.dest:hover { background: var(--surface-3); }
+.dest svg { width: 26px; height: 26px; flex: none; color: var(--s1); }
+.dest .tx { min-width: 0; }
+.dest b { display: block; font-size: 18px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dest small { display: block; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dest-wrap.editing .dest { padding-right: 58px; }
+.del {
+  position: absolute; top: 50%; right: 12px; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center;
+  border: 1px solid color-mix(in srgb, var(--critical) 55%, transparent); border-radius: 10px;
+  background: color-mix(in srgb, var(--critical) 18%, var(--surface)); color: var(--ink); cursor: pointer;
+}
+.del svg { width: 18px; height: 18px; color: currentColor; }
+.empty-dest { grid-column: 1 / -1; padding: 18px; border: 1.5px dashed var(--baseline); border-radius: 14px; color: var(--muted); text-align: center; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.form { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.form label { display: grid; gap: 5px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.form input {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+}
+.form input:focus { outline: 2px solid var(--s1); outline-offset: -1px; }
+.form .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+.conn-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.conn-state .sub { flex: 1; min-width: 200px; }
+.steps { margin: 0; padding-left: 22px; color: var(--ink-2); display: grid; gap: 6px; }
+.steps b, .hint b { color: var(--ink); font-weight: 600; }
+
+/* ---------- pestaña Información ---------- */
+.info { flex: 1; min-height: 0; overflow-y: auto; }
+.info-inner { max-width: 1440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 24px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
+.sess { color: var(--muted); font-size: 13px; flex: 1; min-width: 240px; }
+.sess b { color: var(--ink); font-weight: 600; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px;
+}
+.btn:hover { background: var(--surface-2); }
+button.btn { cursor: pointer; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--ink); border-color: transparent; color: var(--page); }
+.sheet .btn { padding: 10px 16px; font-size: 14px; }
+.sheet .btn:hover:not(.primary) { background: var(--surface-3); }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 10px; }
+.sec-head h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.sub { color: var(--muted); font-size: 12.5px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 0; }
+.card-t { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+
+.dtc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+@media (max-width: 960px) { .dtc-layout { grid-template-columns: minmax(0, 1fr); } }
+.ok-state p, .dtc-item p { margin: 8px 0 0; color: var(--ink-2); }
+.dtc-item + .dtc-item { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--grid); }
+.dtc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dtc-code { font-size: 26px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.dtc-item .meta { color: var(--muted); font-size: 12.5px; }
+.dtc-item .meta .k { display: block; color: var(--ink-2); font-weight: 600; font-size: 12px; margin-bottom: 1px; }
+.table-wrap { max-height: 420px; overflow: auto; margin: 0 -4px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--surface); }
+td.nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+td.code { font-weight: 700; white-space: nowrap; }
+td.cond { color: var(--ink-2); font-size: 12.5px; }
+td.cond .ff { color: var(--muted); margin-top: 2px; }
+td.empty { color: var(--muted); text-align: center; padding: 18px; }
+
+.ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 12px; }
+.ind-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; }
+.ind h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.ind .val { font-size: 30px; font-weight: 650; letter-spacing: -.01em; margin-top: 2px; }
+.ind .val small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.stats { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.stats b { color: var(--ink); font-weight: 600; }
+.desc { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; min-height: 1.4em; }
+.chart { position: relative; height: 150px; margin-top: 10px; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: pan-y; }
+.tip {
+  position: absolute; top: 4px; pointer-events: none; z-index: 2; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 9px; font-size: 12px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+.tip .t { color: var(--muted); }
+.changes { list-style: none; margin: 8px 0 0; padding: 0; }
+.changes li { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+.changes li:last-child { border-bottom: 0; }
+.changes .tm { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 92px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><b>Clio II</b><span>K4</span></div>
+  <nav class="tabs" role="tablist" aria-label="Vistas">
+    <button class="tab" role="tab" id="tab-drive" data-tab="drive" aria-controls="view-drive" aria-selected="true">Conducción</button>
+    <button class="tab" role="tab" id="tab-info" data-tab="info" aria-controls="view-info" aria-selected="false">Información</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="chip-btn nav-btn" id="navBtn" type="button" title="Ir a un destino con Google Maps o Waze">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg><span class="tx">Ir a…</span>
+  </button>
+  <button class="chip-btn" id="dtcChip" type="button" title="Códigos de falla"><i class="ic">•</i><span class="tx">Revisando códigos…</span></button>
+  <button class="pill" id="conn" type="button"><span class="dot"></span><span id="connTxt">Conectando…</span></button>
+  <button class="icon-btn" id="holeBtn" type="button" aria-pressed="false" title="Dejar espacio para la ventana flotante de Google Maps">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></svg>
+  </button>
+  <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" title="Sonido de alerta de fallas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path id="soundOff" d="M3 3l18 18" hidden/></svg>
+  </button>
+  <button class="icon-btn" id="fsBtn" type="button" title="Pantalla completa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+  </button>
+</header>
+
+<!-- ===================== CONDUCCIÓN ===================== -->
+<main id="view-drive" class="drive-grid" role="tabpanel" aria-labelledby="tab-drive">
+  <div id="alert" class="alert" role="alert" hidden>
+    <div class="big-ic">!</div>
+    <div class="body">
+      <div class="t" id="alertTitle">Check engine</div>
+      <div class="codes" id="alertCodes"></div>
+    </div>
+    <button type="button" id="alertMore">Ver detalle</button>
+  </div>
+  <div class="dial" id="d-rpm"><svg role="img" aria-label="Revoluciones"></svg></div>
+  <div class="dial" id="d-speed"><svg role="img" aria-label="Velocidad"></svg></div>
+  <div class="dial" id="d-thr"><svg role="img" aria-label="Acelerador"></svg></div>
+  <div class="dial" id="d-cool"><svg role="img" aria-label="Temperatura del refrigerante"></svg></div>
+  <div class="dial" id="d-batt"><svg role="img" aria-label="Voltaje de batería"></svg></div>
+  <div class="mini-row">
+    <div class="mini" id="m-thr"></div><div class="mini" id="m-cool"></div><div class="mini" id="m-batt"></div>
+  </div>
+  <div class="hole" id="hole">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></svg>
+    <b>Espacio para el mapa flotante</b>
+    <span>Arrastra aquí la ventana de Google Maps</span>
+    <button type="button" id="holeOff">Quitar espacio</button>
+  </div>
+</main>
+
+<!-- ===================== INFORMACIÓN ===================== -->
+<main id="view-info" class="info" role="tabpanel" aria-labelledby="tab-info" hidden>
+  <div class="info-inner">
+    <div class="toolbar">
+      <div class="seg" id="winSeg" role="group" aria-label="Periodo de los gráficos">
+        <button type="button" data-win="60">1 min</button>
+        <button type="button" data-win="300">5 min</button>
+        <button type="button" data-win="900">15 min</button>
+        <button type="button" data-win="0">Sesión</button>
+      </div>
+      <div class="sess" id="sess">—</div>
+      <button class="btn" id="csvBtn" type="button">Descargar CSV de la sesión</button>
+    </div>
+
+    <section id="sec-dtc">
+      <div class="sec-head"><h2>Códigos de falla</h2><span class="sub" id="dtcChecked">—</span></div>
+      <div class="dtc-layout">
+        <div class="card" id="dtcActive"></div>
+        <div class="card">
+          <h3 class="card-t">Registro de eventos</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha y hora</th><th>Evento</th><th>Código</th><th>Detalle</th><th>Condiciones</th></tr></thead>
+              <tbody id="dtcLog"><tr><td colspan="5" class="empty">Cargando…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>Indicadores</h2><span class="sub" id="indSub">—</span></div>
+      <div class="ind-grid" id="indGrid"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ===================== ADAPTADOR OBD (Bluetooth) ===================== -->
+<dialog id="connDlg" class="sheet" aria-labelledby="connTitle">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="connTitle">Adaptador OBD</h2>
+      <button class="icon-btn" id="connClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="conn-state">
+      <span class="pill" id="connState"><span class="dot"></span><span></span></span>
+      <span class="sub" id="connDetail"></span>
+    </div>
+    <ol class="steps" id="connSteps">
+      <li>En <b>Ajustes › Bluetooth</b> de la tablet, empareja el adaptador <b>OBDII</b> (PIN <b>1234</b>).</li>
+      <li>Pon el contacto del carro en <b>ON</b> o enciende el motor.</li>
+      <li>Toca <b>Conectar adaptador</b> y elige <b>OBDII</b> en la lista.</li>
+    </ol>
+    <p class="hint" id="connNoSerial" hidden>Este navegador no puede conectarse a adaptadores Bluetooth. Abre la app en <b>Chrome</b> de la tablet, desde su dirección <b>https</b>.</p>
+    <div class="sheet-actions">
+      <button class="btn primary" id="pickBtn" type="button">Conectar adaptador</button>
+      <a class="btn" id="demoLink" href="?demo">Probar con datos simulados</a>
+      <button class="btn" id="installBtn" type="button" hidden>Instalar como app</button>
+    </div>
+    <p class="hint">El panel lee el carro mientras está en pantalla: completa, dividida o con Google Maps flotando encima. Si queda detrás de otra app, se reconecta solo al volver.</p>
+  </div>
+</dialog>
+
+<!-- ===================== IR A… (Google Maps / Waze) ===================== -->
+<dialog id="navDlg" class="sheet" aria-labelledby="navTitle">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="navTitle">¿A dónde vamos?</h2>
+      <button class="icon-btn" id="navClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="sheet-row">
+      <span class="sub">Abrir con</span>
+      <div class="seg" id="appSeg" role="group" aria-label="App de navegación">
+        <button type="button" data-app="google">Google Maps</button>
+        <button type="button" data-app="waze">Waze</button>
+      </div>
+    </div>
+    <div class="dest-grid" id="destGrid"></div>
+    <form class="form" id="destForm" hidden autocomplete="off">
+      <label>Nombre<input id="fName" maxlength="24" required placeholder="Ej.: Casa, Trabajo, Finca"></label>
+      <label>Dirección o lugar<input id="fPlace" maxlength="200" required placeholder="Ej.: Calle 10 # 5-51 o el nombre del lugar"></label>
+      <p class="hint">Escríbelo como lo buscarías en el mapa. También sirven coordenadas (4.6510, -74.0550) o un enlace de Google Maps que las tenga.</p>
+      <div class="row"><button class="btn primary" type="submit">Guardar destino</button><button class="btn" type="button" id="fCancel">Cancelar</button></div>
+    </form>
+    <div class="sheet-actions">
+      <a class="btn" id="openApp" href="#" target="_blank" rel="noopener">Abrir Google Maps</a>
+      <button class="btn" id="addBtn" type="button">＋ Agregar destino</button>
+      <button class="btn" id="editBtn" type="button">Editar</button>
+    </div>
+    <p class="hint" id="moveNote" hidden>Con el carro en movimiento solo se pueden elegir destinos guardados. Para agregar o editar, detente.</p>
+    <p class="hint" id="navHint"></p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const cssCache = {};
+  const css = n => cssCache[n] || (cssCache[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+  const fmt = (v, d = 0) => (v == null || !isFinite(v)) ? '—' :
+    Number(v).toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sgn = (v, d = 1) => v == null ? '—' : (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + fmt(Math.abs(v), d);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const p2 = n => String(n).padStart(2, '0');
+  const clock = (t, sec = true) => { const d = new Date(t * 1000); return p2(d.getHours()) + ':' + p2(d.getMinutes()) + (sec ? ':' + p2(d.getSeconds()) : ''); };
+  const dateTime = t => { const d = new Date(t * 1000); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + clock(t); };
+  const ago = s => s < 1.5 ? 'ahora' : s < 90 ? `hace ${Math.round(s)} s` : s < 5400 ? `hace ${Math.round(s / 60)} min` : `hace ${Math.round(s / 3600)} h`;
+  const dur = s => { s = Math.max(0, Math.floor(s)); return p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60); };
+  const ICON = { good: '✓', warning: '!', serious: '!', critical: '✕', '': '•' };
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  // =====================================================================
+  //  MOTOR OBD (corre en la tablet; reemplaza a dashboard_server.py)
+  //  ELM327 por Bluetooth (Web Serial) -> planificador de lecturas -> estado,
+  //  historial, códigos de falla (localStorage) y registro de la sesión (IndexedDB).
+  // =====================================================================
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.has('demo');
+  // ?bridge=ws://127.0.0.1:8770 -> pruebas desde el PC con tools/elm_bridge.py (solo direcciones locales)
+  const BRIDGE = (b => b && /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(b) ? b : null)(params.get('bridge'));
+  const SPP = '00001101-0000-1000-8000-00805f9b34fb';   // perfil de puerto serie Bluetooth del ELM327
+  const HAS_SERIAL = 'serial' in navigator;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const HISTORY_SECONDS = 6 * 3600;
+  const hx2 = n => n.toString(16).toUpperCase().padStart(2, '0');
+  const toBytes = h => (/^(?:[0-9A-F]{2})+$/i.test(h) ? Uint8Array.from(h.match(/../g), x => parseInt(x, 16)) : null);
+  const milLabel = m => (m.on ? 'Encendida' : 'Apagada') + ` · ${m.dtc} código(s)`;
+
+  const FUEL_SYS = { 1: 'Lazo abierto (frío)', 2: 'Lazo cerrado', 4: 'Lazo abierto (carga)', 8: 'Lazo abierto (falla)', 16: 'Lazo cerrado (falla sonda)' };
+  // clave -> [PID del modo 01, decodificador de los bytes de datos]
+  const PIDS = {
+    rpm: [0x0C, d => (256 * d[0] + d[1]) / 4],
+    speed: [0x0D, d => d[0]],
+    throttle: [0x11, d => d[0] * 100 / 255],
+    coolant: [0x05, d => d[0] - 40],
+    load: [0x04, d => d[0] * 100 / 255],
+    map: [0x0B, d => d[0]],
+    o2_1: [0x14, d => d[0] / 200],
+    o2_2: [0x15, d => d[0] / 200],
+    stft: [0x06, d => (d[0] - 128) * 100 / 128],
+    ltft: [0x07, d => (d[0] - 128) * 100 / 128],
+    timing: [0x0E, d => d[0] / 2 - 64],
+    iat: [0x0F, d => d[0] - 40],
+    fuel_sys: [0x03, d => FUEL_SYS[d[0]] || '0x' + hx2(d[0])],
+    mil: [0x01, d => ({ on: !!(d[0] & 0x80), dtc: d[0] & 0x7F })],
+  };
+  const FREEZE_KEYS = ['rpm', 'speed', 'coolant', 'load', 'map', 'throttle', 'stft', 'ltft', 'iat', 'timing', 'fuel_sys'];
+  const CONTEXT_KEYS = ['rpm', 'speed', 'throttle', 'coolant', 'battery', 'load', 'map', 'stft', 'ltft'];
+  // lecturas por segundo objetivo (la ECU da ~4,5 en total y se reparten en proporción, según la pestaña)
+  const INFO_KEYS = ['load', 'map', 'o2_1', 'o2_2', 'stft', 'ltft', 'timing', 'iat', 'fuel_sys'];
+  const RATES = {
+    drive: { rpm: 1.5, speed: 1.0, throttle: 0.75, coolant: 0.25, mil: 0.2, dtc: 0.05,
+             ...Object.fromEntries(INFO_KEYS.map(k => [k, 0.75 / INFO_KEYS.length])) },
+    info: { rpm: 0.8, speed: 0.4, throttle: 0.4, coolant: 0.25, mil: 0.2, dtc: 0.05, load: 0.35, map: 0.35,
+            o2_1: 0.5, o2_2: 0.3, stft: 0.35, ltft: 0.15, timing: 0.3, iat: 0.15, fuel_sys: 0.1 },
+  };
+
+  // descripciones en español de los códigos genéricos (SAE J2012)
+  const DTC_ES = {"P0100": "Sensor de flujo de aire (MAF): falla de circuito", "P0101": "Sensor de flujo de aire (MAF): rango o rendimiento", "P0102": "Sensor de flujo de aire (MAF): señal baja", "P0103": "Sensor de flujo de aire (MAF): señal alta", "P0105": "Sensor de presión del múltiple (MAP): falla de circuito", "P0106": "Sensor de presión del múltiple (MAP): rango o rendimiento", "P0107": "Sensor de presión del múltiple (MAP): señal baja", "P0108": "Sensor de presión del múltiple (MAP): señal alta", "P0110": "Sensor de temperatura del aire de admisión: falla de circuito", "P0111": "Sensor de temperatura del aire de admisión: rango o rendimiento", "P0112": "Sensor de temperatura del aire de admisión: señal baja", "P0113": "Sensor de temperatura del aire de admisión: señal alta", "P0115": "Sensor de temperatura del refrigerante: falla de circuito", "P0116": "Sensor de temperatura del refrigerante: rango o rendimiento", "P0117": "Sensor de temperatura del refrigerante: señal baja", "P0118": "Sensor de temperatura del refrigerante: señal alta", "P0120": "Sensor de posición del acelerador (TPS): falla de circuito", "P0121": "Sensor de posición del acelerador (TPS): rango o rendimiento", "P0122": "Sensor de posición del acelerador (TPS): señal baja", "P0123": "Sensor de posición del acelerador (TPS): señal alta", "P0125": "Temperatura del refrigerante insuficiente para el control en lazo cerrado", "P0128": "Termostato: el refrigerante no alcanza la temperatura de regulación", "P0130": "Sonda lambda 1 (antes del catalizador): falla de circuito", "P0131": "Sonda lambda 1 (antes del catalizador): voltaje bajo", "P0132": "Sonda lambda 1 (antes del catalizador): voltaje alto", "P0133": "Sonda lambda 1 (antes del catalizador): respuesta lenta", "P0134": "Sonda lambda 1 (antes del catalizador): sin actividad", "P0135": "Sonda lambda 1 (antes del catalizador): falla del calefactor", "P0136": "Sonda lambda 2 (después del catalizador): falla de circuito", "P0137": "Sonda lambda 2 (después del catalizador): voltaje bajo", "P0138": "Sonda lambda 2 (después del catalizador): voltaje alto", "P0139": "Sonda lambda 2 (después del catalizador): respuesta lenta", "P0140": "Sonda lambda 2 (después del catalizador): sin actividad", "P0141": "Sonda lambda 2 (después del catalizador): falla del calefactor", "P0170": "Corrección de combustible: falla", "P0171": "Mezcla demasiado pobre", "P0172": "Mezcla demasiado rica", "P0200": "Inyectores: falla de circuito", "P0201": "Inyector cilindro 1: falla de circuito", "P0202": "Inyector cilindro 2: falla de circuito", "P0203": "Inyector cilindro 3: falla de circuito", "P0204": "Inyector cilindro 4: falla de circuito", "P0217": "Sobretemperatura del motor", "P0230": "Bomba de combustible: falla del circuito primario", "P0300": "Fallo de encendido aleatorio o en varios cilindros", "P0301": "Fallo de encendido en el cilindro 1", "P0302": "Fallo de encendido en el cilindro 2", "P0303": "Fallo de encendido en el cilindro 3", "P0304": "Fallo de encendido en el cilindro 4", "P0325": "Sensor de detonación: falla de circuito", "P0326": "Sensor de detonación: rango o rendimiento", "P0327": "Sensor de detonación: señal baja", "P0328": "Sensor de detonación: señal alta", "P0335": "Sensor de posición del cigüeñal: falla de circuito", "P0336": "Sensor de posición del cigüeñal: rango o rendimiento", "P0340": "Sensor de posición del árbol de levas: falla de circuito", "P0350": "Bobina de encendido: falla de circuito", "P0351": "Bobina de encendido A: falla de circuito", "P0352": "Bobina de encendido B: falla de circuito", "P0353": "Bobina de encendido C: falla de circuito", "P0354": "Bobina de encendido D: falla de circuito", "P0400": "Recirculación de gases de escape (EGR): falla de flujo", "P0420": "Eficiencia del catalizador por debajo del umbral", "P0440": "Sistema de emisiones evaporativas (canister): falla", "P0441": "Emisiones evaporativas: flujo de purga incorrecto", "P0443": "Electroválvula de purga del canister: falla de circuito", "P0444": "Electroválvula de purga del canister: circuito abierto", "P0445": "Electroválvula de purga del canister: cortocircuito", "P0480": "Ventilador de refrigeración 1: falla del circuito de control", "P0500": "Sensor de velocidad del vehículo: falla", "P0501": "Sensor de velocidad del vehículo: rango o rendimiento", "P0505": "Control de ralentí: falla", "P0506": "Ralentí más bajo de lo esperado", "P0507": "Ralentí más alto de lo esperado", "P0560": "Voltaje del sistema: falla", "P0562": "Voltaje del sistema bajo", "P0563": "Voltaje del sistema alto", "P0601": "Computadora del motor: error de memoria (suma de verificación)", "P0602": "Computadora del motor: error de programación", "P0603": "Computadora del motor: error de memoria KAM", "P0604": "Computadora del motor: error de memoria RAM", "P0605": "Computadora del motor: error de memoria ROM", "P0606": "Computadora del motor: falla del procesador", "P0650": "Luz check engine: falla de circuito"};
+  const SYSTEMS = { P: 'Motor o transmisión', C: 'Chasis', B: 'Carrocería', U: 'Red de comunicación' };
+  const decodeDtc = (a, b) => 'PCBU'[a >> 6] + ((a >> 4) & 3) + [a & 15, b >> 4, b & 15].map(n => n.toString(16).toUpperCase()).join('');
+  const describe = c => DTC_ES[c] || (SYSTEMS[c[0]] || 'Sistema desconocido') +
+    ((c[1] === '1' || c[1] === '3') ? ': código propio del fabricante (Renault)' : ': código genérico (sin descripción en la tabla)');
+
+  class Scheduler {   // reparto por "stride": cada parámetro recibe peticiones en proporción a su tasa objetivo
+    constructor() { this.mode = 'drive'; this.passes = Object.fromEntries(Object.keys(RATES.drive).map(k => [k, 0])); }
+    setMode(m) {
+      if (!RATES[m] || m === this.mode) return;
+      const base = Math.min(...Object.values(this.passes));
+      this.mode = m; this.passes = Object.fromEntries(Object.keys(RATES[m]).map(k => [k, base]));
+    }
+    urgent(k) { if (k in this.passes) this.passes[k] = Math.min(...Object.values(this.passes)) - 1; }
+    next() {
+      let key = null;
+      for (const k in this.passes) if (key === null || this.passes[k] < this.passes[key]) key = k;
+      this.passes[key] += 1 / RATES[this.mode][key];
+      return key;
+    }
+  }
+
+  class Hub {   // estado compartido + historial de lecturas (6 h) + aviso a la interfaz (máx. 20 veces/s)
+    constructor(demo) {
+      const now = Date.now() / 1000;
+      this.history = {}; this.listeners = []; this.pending = false; this.log = null;
+      this.state = { session: { id: Math.floor(now * 1000), start: now, demo }, status: 'iniciando', error: '', protocol: null,
+                     rate: 0, mode: 'drive', readings: 0, values: {}, raw: {}, ts: {},
+                     dtc: { active: [], checked_at: null, mil: null }, dtc_seq: 0 };
+    }
+    notify() {
+      if (this.pending) return;
+      this.pending = true;
+      setTimeout(() => { this.pending = false; for (const f of this.listeners) f(this.state); }, 50);
+    }
+    update(kw) { Object.assign(this.state, kw); this.notify(); }
+    reading(key, value, raw = '') {
+      const now = Date.now() / 1000, st = this.state, h = this.history[key] || (this.history[key] = []);
+      st.values[key] = value; st.raw[key] = raw; st.ts[key] = now; st.readings++;
+      if (typeof value === 'number') h.push([now, value]);
+      else {   // estados (sistema de combustible, luz check engine): solo los cambios
+        const lbl = key === 'mil' ? milLabel(value) : value;
+        if (!h.length || h[h.length - 1][1] !== lbl) h.push([now, lbl]);
+      }
+      if (st.readings % 2000 === 0) {
+        const cut = now - HISTORY_SECONDS;
+        for (const k in this.history) { const i = lowerBound(this.history[k], cut); if (i) this.history[k].splice(0, i); }
+      }
+      if (this.log) this.log.add(now, key, value, raw);
+      this.notify();
+    }
+    context() {
+      const v = this.state.values, o = {};
+      for (const k of CONTEXT_KEYS) if (typeof v[k] === 'number') o[k] = Math.round(v[k] * 100) / 100;
+      return o;
+    }
+  }
+
+  class DtcManager {   // detecta códigos nuevos o resueltos y guarda los eventos con el contexto en que ocurrieron
+    constructor(hub, persist) {
+      this.hub = hub; this.persist = persist; this.active = {}; this.events = []; this.started = false; this.mil = null;
+      if (persist) {
+        try { this.active = JSON.parse(store.get('clio-dtc-active', '{}')) || {}; } catch (e) {}
+        try { this.events = (JSON.parse(store.get('clio-dtc-events', '[]')) || []).slice(-2000); } catch (e) {}
+      }
+      this.publish(null, false);
+    }
+    isNew(codes) { return codes.some(c => !this.active[c]); }
+    scan(codes, context, freeze = null) {
+      const now = Date.now() / 1000, evs = [];
+      if (!this.started) { this.started = true; evs.push({ t: now, type: 'inicio', codes }); }
+      for (const c of codes) {
+        if (this.active[c]) { this.active[c].last_seen = now; continue; }
+        const item = { code: c, desc: describe(c), first_seen: now, last_seen: now, context, freeze };
+        this.active[c] = item;
+        evs.push({ t: now, type: 'detectado', code: c, desc: item.desc, context, freeze });
+      }
+      for (const c of Object.keys(this.active)) {
+        if (codes.includes(c)) continue;
+        const old = this.active[c]; delete this.active[c];
+        evs.push({ t: now, type: 'resuelto', code: c, desc: old.desc, since: old.first_seen });
+      }
+      this.save(evs);
+      this.publish(now, evs.length > 0);
+    }
+    milUpdate(mil, context) {   // devuelve true si hay que leer los códigos ya
+      const prev = this.mil;
+      this.mil = mil;
+      if (prev === null) { this.publish(null, false); return mil.dtc !== Object.keys(this.active).length; }
+      if (prev.on === mil.on && prev.dtc === mil.dtc) return false;
+      const evs = prev.on !== mil.on ? [{ t: Date.now() / 1000, type: mil.on ? 'mil_on' : 'mil_off', context }] : [];
+      this.save(evs);
+      this.publish(null, evs.length > 0);
+      return true;
+    }
+    snapshot() { return { active: this.activeList(), events: this.events.slice(-500).reverse(), mil: this.mil }; }
+    activeList() { return Object.values(this.active).sort((a, b) => a.first_seen - b.first_seen); }
+    save(evs) {
+      if (!evs.length) return;
+      this.events.push(...evs);
+      if (this.events.length > 2000) this.events.splice(0, this.events.length - 2000);
+      if (this.persist) { store.set('clio-dtc-events', JSON.stringify(this.events)); store.set('clio-dtc-active', JSON.stringify(this.active)); }
+    }
+    publish(checkedAt, bump) {
+      const d = this.hub.state.dtc;
+      d.active = this.activeList(); d.mil = this.mil;
+      if (checkedAt) d.checked_at = checkedAt;
+      if (bump) this.hub.state.dtc_seq++;
+      this.hub.notify();
+    }
+  }
+
+  // registro de cada lectura de la sesión en la tablet (IndexedDB), para descargarlo como CSV
+  const numTxt = x => x.toFixed(3).replace(/\.?0+$/, '').replace('.', ',');
+  const csvCell = v => { v = v == null ? '' : String(v); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const isoLocal = t => { const d = new Date(t * 1000);
+    return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')}`; };
+  class SessionLog {
+    constructor(dbName, session) {
+      this.session = session; this.buf = []; this.rows = 0; this.last = 0;
+      this.db = new Promise((res, rej) => {
+        const r = indexedDB.open(dbName, 1);
+        r.onupgradeneeded = () => {
+          r.result.createObjectStore('sessions', { keyPath: 'id' });
+          r.result.createObjectStore('chunks', { autoIncrement: true }).createIndex('s', 's');
+        };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      }).then(db => { this.prune(db); return db; }).catch(e => { console.warn('registro desactivado:', e); return null; });
+    }
+    add(t, key, value, raw) {
+      if (value && typeof value === 'object') value = Object.entries(value).map(([k, v]) => k + '=' + (typeof v === 'boolean' ? +v : v)).join(', ');
+      else if (typeof value === 'number') value = numTxt(value);
+      this.buf.push([t, key, value, raw]);
+      if (t - this.last > 2) this.flush();
+    }
+    async flush() {
+      this.last = Date.now() / 1000;
+      const db = await this.db;
+      if (!db || !this.buf.length) return;
+      const rows = this.buf, s = this.session;
+      this.buf = []; this.rows += rows.length;
+      await new Promise(res => {
+        const tx = db.transaction(['chunks', 'sessions'], 'readwrite');
+        tx.objectStore('chunks').add({ s: s.id, rows });
+        tx.objectStore('sessions').put({ id: s.id, start: s.start, last: rows[rows.length - 1][0], rows: this.rows });
+        tx.oncomplete = tx.onerror = tx.onabort = res;
+      });
+    }
+    async csv() {
+      await this.flush();
+      const db = await this.db;
+      if (!db) return null;
+      const chunks = await new Promise((res, rej) => {
+        const r = db.transaction('chunks').objectStore('chunks').index('s').getAll(this.session.id);
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      const out = ['fecha_hora;epoch;parametro;valor;crudo'];
+      for (const c of chunks) for (const [t, k, v, raw] of c.rows) out.push([isoLocal(t), numTxt(t), k, csvCell(v), csvCell(raw)].join(';'));
+      return '﻿' + out.join('\r\n') + '\r\n';
+    }
+    prune(db, keep = 40) {   // conserva las últimas 40 sesiones
+      const tx = db.transaction(['sessions', 'chunks'], 'readwrite'), ss = tx.objectStore('sessions'), ch = tx.objectStore('chunks');
+      ss.getAllKeys().onsuccess = e => {
+        const ids = e.target.result.sort((a, b) => a - b);
+        for (const id of ids.slice(0, Math.max(0, ids.length - keep))) {
+          ss.delete(id);
+          ch.index('s').getAllKeys(id).onsuccess = ev => { for (const k of ev.target.result) ch.delete(k); };
+        }
+      };
+    }
+  }
+
+  // ---- transportes: Bluetooth (Web Serial), puente local de pruebas y simulador ----
+  class SerialTransport {
+    constructor(port) { this.port = port; this.onData = () => {}; this.onClose = () => {}; this.dec = new TextDecoder(); this.enc = new TextEncoder(); }
+    async open() {
+      try { await this.port.open({ baudRate: 38400 }); }
+      catch (e) {
+        if (e.name !== 'InvalidStateError') throw e;   // quedó abierto de un intento anterior
+        try { await this.port.close(); } catch (_) {}
+        await this.port.open({ baudRate: 38400 });
+      }
+      this.writer = this.port.writable.getWriter();
+      this.reader = this.port.readable.getReader();
+      (async () => {
+        try {
+          for (;;) {
+            const { value, done } = await this.reader.read();
+            if (done) break;
+            if (value) this.onData(this.dec.decode(value, { stream: true }));
+          }
+        } catch (e) {} finally { this.onClose(); }
+      })();
+    }
+    write(s) { return this.writer.write(this.enc.encode(s)); }
+    async close() {
+      try { await this.reader.cancel(); } catch (e) {}
+      try { this.reader.releaseLock(); } catch (e) {}
+      try { this.writer.releaseLock(); } catch (e) {}
+      try { await this.port.close(); } catch (e) {}
+    }
+  }
+  class WsTransport {
+    constructor(url) { this.url = url; this.onData = () => {}; this.onClose = () => {}; }
+    open() {
+      return new Promise((res, rej) => {
+        const ws = this.ws = new WebSocket(this.url);
+        ws.onopen = () => res();
+        ws.onerror = () => rej(new Error('no se pudo abrir el puente ' + this.url));
+        ws.onmessage = e => this.onData(String(e.data));
+        ws.onclose = () => this.onClose();
+      });
+    }
+    write(s) { if (this.ws.readyState !== 1) throw new Error('el puente se cerró'); this.ws.send(s); }
+    close() { try { this.ws.close(); } catch (e) {} }
+  }
+  class SimTransport {   // ELM327 + ECU del Clio simulados (modo demo): ejercita el mismo código que el carro real
+    constructor() { this.onData = () => {}; this.onClose = () => {}; this.t0 = performance.now(); this.inits = 0; this.frozen = null; }
+    open() {}
+    close() { this.closed = true; }
+    write(s) {
+      const c = s.trim().toUpperCase().replace(/\s+/g, '');
+      const ms = c === 'ATZ' ? 700 : c.startsWith('AT') ? 25 : (c === '0100' && this.inits < 1) ? 1500 : 220;
+      setTimeout(() => { if (!this.closed) this.onData(this.respond(c) + '\r\r>'); }, ms * (0.9 + Math.random() * 0.2));
+    }
+    car() {
+      const t = (performance.now() - this.t0) / 1000;
+      const thr = clamp(16 + 28 * Math.sin(t / 7) + 14 * Math.sin(t / 1.9) + Math.random() * 4 - 2, 0, 100);
+      const rpm = 820 + thr * 48 + Math.random() * 60 - 30;
+      return { t, thr, rpm, speed: Math.max(0, (rpm - 900) / 38), coolant: Math.min(91, 64 + 0.12 * t), dtc: t > 20 };
+    }
+    pid(p, v) {
+      const b = x => hx2(clamp(Math.round(x), 0, 255));
+      switch (p) {
+        case 0x0C: { const r = Math.round(v.rpm * 4); return hx2(r >> 8) + hx2(r & 255); }
+        case 0x0D: return b(v.speed);
+        case 0x11: return b(v.thr * 2.55);
+        case 0x05: return b(v.coolant + 40);
+        case 0x04: return b((20 + v.thr * 0.7) * 2.55);
+        case 0x0B: return b(32 + v.thr * 0.55);
+        case 0x14: return b((0.45 + 0.4 * Math.sin(v.t * 2.6)) * 200);
+        case 0x15: return b((0.62 + Math.random() * 0.06 - 0.03) * 200);
+        case 0x06: return b((4 * Math.sin(v.t * 1.3) + Math.random() * 3 - 1.5) * 1.28 + 128);
+        case 0x07: return b(-10.9 * 1.28 + 128);
+        case 0x0E: return b((8 + v.thr / 6 + 64) * 2);
+        case 0x0F: return b(78 + Math.random() - 0.5);
+        case 0x03: return (v.coolant > 70 ? '02' : '01') + '00';
+        case 0x01: return (v.dtc ? '81' : '00') + '076500';
+      }
+      return null;
+    }
+    respond(c) {
+      if (c === 'ATZ') return '\r\rELM327 v1.5';
+      if (c === 'ATRV') return (14.1 + Math.random() * 0.1 - 0.05).toFixed(1) + 'V';
+      if (c === 'ATDP') return 'AUTO, ISO 14230-4 (KWP 5BAUD)';
+      if (c.startsWith('AT')) return 'OK';
+      const v = this.car();
+      if (c === '0100') return this.inits++ < 1 ? 'BUS INIT: ...ERROR' : 'BUS INIT: ...OK\r410000000000';   // como el Clio: el 1.er intento falla
+      if (c === '03') return '43' + (v.dtc ? '0133' : '0000') + '00000000';
+      if (c === '020200') return '420200' + (v.dtc ? '0133' : '0000');
+      let m = c.match(/^01([0-9A-F]{2})$/);
+      if (m) { const d = this.pid(parseInt(m[1], 16), v); return d ? '41' + m[1] + d : 'NO DATA'; }
+      m = c.match(/^02([0-9A-F]{2})00$/);
+      if (m && v.dtc) { const d = this.pid(parseInt(m[1], 16), this.frozen || (this.frozen = v)); return d ? '42' + m[1] + '00' + d : 'NO DATA'; }
+      return m ? 'NO DATA' : '?';
+    }
+  }
+
+  class ELM {   // comandos al ELM327: escribe, espera el indicador ">" y devuelve las líneas
+    constructor(tr) {
+      this.tr = tr; this.buf = ''; this.waiter = null; this.dead = false;
+      tr.onData = s => { this.buf += s; if (this.waiter && />\s*$/.test(this.buf)) this.waiter(); };
+      tr.onClose = () => { this.dead = true; if (this.waiter) this.waiter(); };
+    }
+    async cmd(c, timeout = 3000) {
+      if (this.dead) throw new Error('el adaptador se desconectó');
+      this.buf = '';
+      await this.tr.write(c + '\r');
+      const ok = await new Promise(res => {
+        const to = setTimeout(() => { this.waiter = null; res(false); }, timeout);
+        this.waiter = () => { clearTimeout(to); this.waiter = null; res(true); };
+        if (this.dead || />\s*$/.test(this.buf)) this.waiter();   // la respuesta pudo llegar mientras se escribía
+      });
+      if (this.dead) throw new Error('el adaptador se desconectó');
+      if (!ok) throw new Error('sin respuesta del adaptador a ' + c);
+      return this.buf.replace(/>/g, '').replace(/\n/g, '\r').split('\r').map(l => l.trim()).filter(Boolean);
+    }
+    async hex(c, timeout) { return (await this.cmd(c, timeout)).map(l => l.replace(/ /g, '')); }
+  }
+
+  function parseDtcLines(lines) {   // respuesta del modo 03 -> códigos, o null si la ECU no respondió
+    const found = [];
+    let ok = false;
+    for (const h of lines) {
+      if (!h.startsWith('43')) continue;
+      ok = true;
+      const b = toBytes(h.slice(2));
+      if (!b) continue;
+      for (let i = 0; i + 1 < b.length; i += 2) {
+        if (!b[i] && !b[i + 1]) continue;
+        const c = decodeDtc(b[i], b[i + 1]);
+        if (!found.includes(c)) found.push(c);
+      }
+    }
+    return ok ? found : null;
+  }
+  async function readFreeze(elm) {   // datos congelados por la ECU (modo 02, cuadro 0) al registrar la falla
+    const ff = {};
+    for (const h of await elm.hex('020200')) {
+      if (!h.startsWith('4202') || h.length < 10) continue;
+      const b = toBytes(h.slice(0, 10));
+      if (b && (b[3] || b[4])) ff.dtc = decodeDtc(b[3], b[4]);
+    }
+    if (!ff.dtc) return null;
+    for (const key of FREEZE_KEYS) {
+      const [pid, fn] = PIDS[key], h = (await elm.hex('02' + hx2(pid) + '00')).find(l => l.startsWith('42' + hx2(pid)));
+      const b = h && toBytes(h);
+      if (!b || b.length < 4) continue;
+      const v = fn(b.slice(3));
+      if (typeof v !== 'number' || isFinite(v)) ff[key] = v;
+    }
+    return ff;
+  }
+  async function scanDtc(elm, hub, dtc) {
+    const codes = parseDtcLines(await elm.hex('03', 5000));
+    if (codes === null) return false;
+    const freeze = dtc.isNew(codes) ? await readFreeze(elm) : null;
+    dtc.scan(codes, hub.context(), freeze);
+    return true;
+  }
+
+  class Engine {
+    constructor(hub, dtc, sched, connect) { Object.assign(this, { hub, dtc, sched, connect }); this.tr = null; this.wake = null; this.fast = false; }
+    pause(ms) {
+      if (this.fast) { this.fast = false; return Promise.resolve(); }
+      return new Promise(res => {
+        const t = setTimeout(() => { this.wake = null; res(); }, ms);
+        this.wake = () => { clearTimeout(t); this.wake = null; res(); };
+      });
+    }
+    kick() { if (this.wake) this.wake(); }                                       // cortar una espera (pestaña visible otra vez)
+    restart() { if (this.wake) this.kick(); else this.fast = true; if (this.tr) this.tr.close(); }  // adaptador nuevo elegido
+    async battery(elm) {   // el voltaje lo mide el adaptador (~40 ms), funciona aunque la ECU esté apagada
+      const r = await elm.cmd('ATRV'), v = parseFloat((r[0] || '').toUpperCase().replace(/V$/, ''));
+      if (isFinite(v)) this.hub.reading('battery', v, r[0]);
+    }
+    async run() {
+      const { hub, dtc, sched } = this;
+      for (;;) {
+        try {
+          hub.update({ status: 'conectando', protocol: null, rate: 0, error: '' });
+          this.tr = await this.connect();
+          if (!this.tr) { hub.update({ status: 'sin adaptador' }); await this.pause(3600e3); continue; }
+          const elm = new ELM(this.tr);
+          for (const c of ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT2', 'ATSP0']) await elm.cmd(c, 4000);
+          hub.update({ status: 'iniciando ECU' });
+          let ok = false;
+          for (let i = 0; i < 5 && !ok; i++) {   // el 1.er inicio a 5 baudios del Clio suele fallar
+            await this.battery(elm);
+            ok = (await elm.hex('0100', 15000)).some(l => l.startsWith('4100'));
+            if (!ok) await sleep(2000);
+          }
+          if (!ok) throw new Error('la ECU no responde (¿contacto en ON?)');
+          hub.update({ status: 'conectado', protocol: (await elm.cmd('ATDP')).join(' ').replace('AUTO,', '').trim() });
+          await scanDtc(elm, hub, dtc);
+          let count = 0, tRate = performance.now(), fails = 0, lastBatt = 0;
+          for (;;) {
+            if (performance.now() - lastBatt >= 1000) { lastBatt = performance.now(); await this.battery(elm); }
+            const key = sched.next();
+            let got = false;
+            if (key === 'dtc') got = await scanDtc(elm, hub, dtc);
+            else {
+              const [pid, fn] = PIDS[key], want = '41' + hx2(pid);
+              const hit = (await elm.hex('01' + hx2(pid))).find(h => h.startsWith(want));
+              const b = hit && toBytes(hit);
+              if (b && b.length > 2) {
+                const d = b.slice(2), value = fn(d);
+                if (typeof value !== 'number' || isFinite(value)) {
+                  got = true;
+                  hub.reading(key, value, Array.from(d, hx2).join(' '));
+                  if (key === 'mil' && dtc.milUpdate(value, hub.context())) sched.urgent('dtc');
+                }
+              }
+            }
+            fails = got ? 0 : fails + 1;
+            if (fails >= 8) throw new Error('se perdió la comunicación con la ECU');
+            count++;
+            const now = performance.now();
+            if (now - tRate >= 2000) { hub.update({ rate: count / ((now - tRate) / 1000) }); count = 0; tRate = now; }
+          }
+        } catch (e) {
+          const msg = e && e.name === 'NetworkError'
+            ? 'no se pudo abrir el adaptador (¿está enchufado al carro y la tablet cerca?)' : String((e && e.message) || e);
+          hub.update({ status: 'desconectado', error: msg, rate: 0 });
+          if (this.tr) { try { await this.tr.close(); } catch (_) {} this.tr = null; }
+          await this.pause(3000);
+        }
+      }
+    }
+  }
+
+  async function connectSerial() {
+    if (!HAS_SERIAL) return null;
+    const ports = await navigator.serial.getPorts();   // adaptadores ya autorizados (no vuelve a preguntar)
+    const port = ports.find(p => p.getInfo().bluetoothServiceClassId) || ports[0];
+    if (!port) return null;
+    const tr = new SerialTransport(port);
+    await tr.open();
+    return tr;
+  }
+  const hub = new Hub(DEMO), sched = new Scheduler(), dtc = new DtcManager(hub, !DEMO);
+  if ('indexedDB' in window) hub.log = new SessionLog(DEMO ? 'clio-demo' : 'clio-log', hub.state.session);
+  const engine = new Engine(hub, dtc, sched,
+    DEMO ? async () => new SimTransport()
+    : BRIDGE ? async () => { const t = new WsTransport(BRIDGE); await t.open(); return t; }
+    : connectSerial);
+  window.clio = { hub, dtc, sched, engine };   // para revisar desde la consola del navegador
+
+  // ---------------- estado de la interfaz ----------------
+  let S = hub.state, hist = hub.history;
+  let dtcSeq = -1, prevCodes = null, dtcLog = [];
+  let tab = 'drive';
+  let WIN = +store.get('clio-win', 300);
+  const serverNow = () => Date.now() / 1000;
+
+  function coolantStatus(c) {
+    if (c == null) return null;
+    if (c >= 112) return ['critical', 'Crítica'];
+    if (c >= 105) return ['warning', 'Alta'];
+    if (c >= 70) return ['good', 'Normal'];
+    return ['', 'Frío'];
+  }
+  function engineRunning() { const r = S.values.rpm, t = S.ts.rpm; return r != null && r > 400 && serverNow() - t < 10; }
+  function batteryStatus(b) {
+    if (b == null) return null;
+    if (b > 14.9) return ['serious', 'Sobrecarga'];
+    if (engineRunning()) return b >= 13.2 ? ['good', 'Cargando'] : ['warning', 'No carga'];
+    if (b < 11.8) return ['critical', 'Muy baja'];
+    if (b < 12.2) return ['warning', 'Baja'];
+    return ['', 'Motor apagado'];
+  }
+  function ltftStatus(v) { const a = Math.abs(v); return a < 5 ? ['good', 'Normal'] : a < 10 ? ['warning', 'Elevada'] : ['serious', 'Alta']; }
+  function setChip(el, kind, text) {
+    el.classList.remove('good', 'warning', 'serious', 'critical'); if (kind) el.classList.add(kind);
+    el.querySelector('.ic').textContent = ICON[kind];
+    const tx = el.querySelector('.tx') || el.querySelector('span:not(.ic)'); tx.textContent = text;
+  }
+
+  // ---------------- tacómetros (SVG) ----------------
+  const NS = 'http://www.w3.org/2000/svg';
+  const CX = 150, CY = 140, R = 116, A0 = 150, A1 = 390;
+  const P = (a, r) => [CX + r * Math.cos(a * Math.PI / 180), CY + r * Math.sin(a * Math.PI / 180)];
+  const arcD = (a, b, r) => { const [x0, y0] = P(a, r), [x1, y1] = P(b, r);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const near = (x, step) => Math.abs(x / step - Math.round(x / step)) < 1e-6;
+
+  class Dial {
+    constructor(id, c) {
+      this.box = $(id); this.c = c; this.shown = null; this.lastStat = null;
+      const s = this.svg = this.box.querySelector('svg');
+      s.setAttribute('viewBox', '0 0 300 240');
+      mk('path', { d: arcD(A0, A1, R), class: 'd-track' }, s);
+      for (const z of c.zones || []) mk('path', { d: arcD(this.ang(z[0]), this.ang(z[1]), R + 16), class: 'd-zone', style: `stroke:var(${z[2]})` }, s);
+      const n = Math.round((c.max - c.min) / c.minor);
+      for (let i = 0; i <= n; i++) {
+        const v = c.min + i * c.minor, a = this.ang(v), major = near(v - c.min, c.major);
+        const [x0, y0] = P(a, R - 13), [x1, y1] = P(a, R - (major ? 25 : 19));
+        mk('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: 'd-tick', 'stroke-width': major ? 2 : 1.2 }, s);
+        if (near(v - c.min, c.label)) { const [tx, ty] = P(a, R - 39); mk('text', { x: tx, y: ty, class: 'd-lbl' }, s).textContent = c.tick(v); }
+      }
+      this.arc = mk('path', { class: 'd-val' }, s);
+      this.dot = mk('circle', { r: 9, class: 'd-dot', cx: -99, cy: -99 }, s);
+      mk('text', { x: CX, y: 100, class: 'd-title' }, s).textContent = c.title.toUpperCase();
+      this.num = mk('text', { x: CX, y: 166, class: 'd-num' }, s);
+      this.num.textContent = '—';
+      mk('text', { x: CX, y: 194, class: 'd-unit' }, s).textContent = c.unit;
+      this.stat = mk('text', { x: CX, y: 229, class: 'd-stat' }, s);
+      this.statIc = mk('tspan', {}, this.stat);
+      this.statTx = mk('tspan', { dx: 7, class: 'd-stat-t' }, this.stat);
+    }
+    ang(v) { return A0 + (A1 - A0) * clamp((v - this.c.min) / (this.c.max - this.c.min), 0, 1); }
+    frame(dt) {
+      const c = this.c, v = S.values[c.key];
+      if (v == null) { this.num.textContent = '—'; this.arc.setAttribute('d', ''); this.dot.setAttribute('cx', -99); return; }
+      this.shown = this.shown == null ? v : this.shown + (v - this.shown) * Math.min(1, dt * 7);
+      const a = this.ang(this.shown), st = c.status ? c.status(v) : null;
+      const col = css(st && st[0] ? '--' + st[0] : '--s1');
+      this.arc.setAttribute('d', a - A0 > 0.4 ? arcD(A0, a, R) : '');
+      this.arc.style.stroke = col;
+      const [x, y] = P(a, R);
+      this.dot.setAttribute('cx', x.toFixed(2)); this.dot.setAttribute('cy', y.toFixed(2)); this.dot.style.fill = col;
+      this.num.textContent = c.fmt(this.shown);
+      const key = st ? st.join('|') : '';
+      if (key !== this.lastStat) {
+        this.lastStat = key;
+        this.statIc.textContent = st ? (st[0] ? ICON[st[0]] : '•') : '';
+        this.statIc.style.fill = st && st[0] ? css('--' + st[0]) : css('--muted');
+        this.statTx.textContent = st ? st[1] : '';
+      }
+    }
+    tick(now) { const t = S.ts[this.c.key]; this.box.classList.toggle('stale', !t || now - t > this.c.stale); }
+  }
+
+  const dials = [
+    new Dial('d-rpm', { key: 'rpm', title: 'Revoluciones', unit: 'rpm', min: 0, max: 7000, major: 1000, minor: 500, label: 1000,
+      tick: v => v / 1000, fmt: v => fmt(Math.round(v / 10) * 10), zones: [[6000, 7000, '--critical']], stale: 5,
+      status: v => v >= 6000 ? ['critical', 'Zona roja'] : null }),
+    new Dial('d-speed', { key: 'speed', title: 'Velocidad', unit: 'km/h', min: 0, max: 200, major: 20, minor: 10, label: 40,
+      tick: v => v, fmt: v => fmt(v), stale: 6 }),
+    new Dial('d-thr', { key: 'throttle', title: 'Acelerador', unit: '%', min: 0, max: 100, major: 25, minor: 12.5, label: 25,
+      tick: v => v, fmt: v => fmt(v), stale: 6 }),
+    new Dial('d-cool', { key: 'coolant', title: 'Refrigerante', unit: '°C', min: 40, max: 120, major: 20, minor: 10, label: 20,
+      tick: v => v, fmt: v => fmt(v), zones: [[105, 112, '--warning'], [112, 120, '--critical']], stale: 15, status: coolantStatus }),
+    new Dial('d-batt', { key: 'battery', title: 'Batería', unit: 'V', min: 10, max: 16, major: 1, minor: 0.5, label: 1,
+      tick: v => v, fmt: v => fmt(v, 1), zones: [[10, 11.8, '--critical'], [13.2, 14.8, '--good'], [14.9, 16, '--serious']],
+      stale: 8, status: batteryStatus }),
+  ];
+
+  // fichas compactas de la franja angosta: muestran lo mismo que su tacómetro (valor suavizado, estado y "dato viejo")
+  class Mini {
+    constructor(id, dial) {
+      const c = dial.c;
+      this.box = $(id); this.d = dial; this.txt = null; this.key = null;
+      this.box.innerHTML = `<div class="m-t">${esc(c.title)}</div><div class="m-v"><b>—</b><small>${esc(c.unit)}</small></div>
+        <div class="m-bar"><i></i></div><div class="m-s"><i class="ic" hidden></i><span></span></div>`;
+      this.num = this.box.querySelector('.m-v b'); this.bar = this.box.querySelector('.m-bar i');
+      this.s = this.box.querySelector('.m-s'); this.ic = this.s.querySelector('.ic'); this.tx = this.s.querySelector('span');
+    }
+    frame() {
+      const c = this.d.c, v = S.values[c.key], sh = v == null ? null : this.d.shown;
+      const txt = sh == null ? '—' : c.fmt(sh);
+      if (txt !== this.txt) { this.txt = txt; this.num.textContent = txt; }
+      this.bar.style.width = (sh == null ? 0 : clamp((sh - c.min) / (c.max - c.min), 0, 1) * 100).toFixed(1) + '%';
+      const st = v != null && c.status ? c.status(v) : null, key = st ? st.join('|') : '';
+      if (key !== this.key) {
+        this.key = key;
+        this.s.className = 'm-s' + (st && st[0] ? ' ' + st[0] : '');
+        this.ic.hidden = !st; this.ic.textContent = st ? ICON[st[0]] : '';
+        this.tx.textContent = st ? st[1] : '';
+        this.bar.style.background = css(st && st[0] ? '--' + st[0] : '--s1');
+      }
+    }
+    tick(now) { const t = S.ts[this.d.c.key]; this.box.classList.toggle('stale', !t || now - t > this.d.c.stale); }
+  }
+  const minis = [new Mini('m-thr', dials[2]), new Mini('m-cool', dials[3]), new Mini('m-batt', dials[4])];
+
+  // ---------------- aviso de fallas (Conducción) ----------------
+  let dtcSig = '';
+  function renderDtc() {
+    const d = S.dtc || {}, act = d.active || [], milOn = !!(d.mil && d.mil.on);
+    const sig = [d.checked_at ? 1 : 0, milOn ? 1 : 0, ...act.map(a => a.code)].join(',');
+    if (sig === dtcSig) return;
+    dtcSig = sig;
+    const n = act.length, txt = n === 1 ? '1 código de falla' : n + ' códigos de falla';
+    if (!d.checked_at) setChip($('dtcChip'), '', 'Revisando códigos…');
+    else if (n) setChip($('dtcChip'), 'critical', txt);
+    else if (milOn) setChip($('dtcChip'), 'critical', 'Check engine');
+    else setChip($('dtcChip'), 'good', 'Sin códigos');
+    const show = n > 0 || milOn;
+    $('alert').hidden = !show;
+    $('view-drive').classList.toggle('has-alert', show);
+    if (show) {
+      $('alertTitle').textContent = n ? 'Check engine · ' + txt : 'Luz check engine encendida';
+      $('alertCodes').innerHTML = n
+        ? act.slice(0, 3).map(a => `<span><b>${esc(a.code)}</b>${esc(a.desc)}</span>`).join('') + (n > 3 ? `<span>y ${n - 3} más</span>` : '')
+        : '<span>La ECU indica una falla; leyendo los códigos…</span>';
+    }
+    const codes = new Set(act.map(a => a.code));
+    if (prevCodes && [...codes].some(c => !prevCodes.has(c))) notifyNew();
+    if (d.checked_at) prevCodes = codes;
+    renderDtcActive();
+  }
+  function notifyNew() {
+    const al = $('alert'); al.classList.remove('flash'); void al.offsetWidth; al.classList.add('flash');
+    beep();
+  }
+
+  // sonido (se habilita tras el primer toque o clic en la página)
+  let audio = null, soundOn = store.get('clio-sound', '1') === '1';
+  function unlockAudio() {
+    try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockAudio);
+  function beep() {
+    if (!soundOn || !audio) return;
+    const t = audio.currentTime;
+    for (const d of [0, 0.3]) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.3, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
+      o.connect(g).connect(audio.destination); o.start(t + d); o.stop(t + d + 0.25);
+    }
+  }
+  function renderSound() { $('soundBtn').setAttribute('aria-pressed', soundOn); $('soundOff').hidden = soundOn; }
+  $('soundBtn').onclick = () => { soundOn = !soundOn; store.set('clio-sound', soundOn ? '1' : '0'); renderSound(); unlockAudio(); if (soundOn) beep(); };
+  renderSound();
+
+  $('fsBtn').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  };
+
+  // ---------------- navegación: Google Maps / Waze ----------------
+  // La navegación la hace la app (voz, tráfico, desvíos). El panel solo la abre con el destino elegido y,
+  // con Google Maps, le deja un hueco a su ventana flotante.
+  const APP_NAME = { google: 'Google Maps', waze: 'Waze' };
+  const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
+  const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  let dests = [];
+  try { const d = JSON.parse(store.get('clio-dest', '[]')); if (Array.isArray(d)) dests = d.filter(x => x && x.name && x.q); } catch (e) {}
+  let navApp = store.get('clio-nav', 'google') === 'waze' ? 'waze' : 'google';
+  let editing = false;
+  const saveDests = () => store.set('clio-dest', JSON.stringify(dests));
+  // coordenadas escritas a mano o dentro de un enlace largo de Google Maps
+  // (!3d…!4d… es el punto exacto del lugar; @lat,lon es el centro del mapa)
+  const coordsOf = q => {
+    const s = String(q), m = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/) || s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+    return m ? m[1] + ',' + m[2] : null;
+  };
+  const isLink = q => /^https?:\/\//i.test(String(q).trim());
+  const placeLabel = q => isLink(q) ? 'Punto de Google Maps · ' + (coordsOf(q) || '').replace(',', ', ') : q;
+  function navUrl(q) {
+    const c = q ? coordsOf(q) : null;
+    if (navApp === 'waze') return 'https://waze.com/ul' + (q ? '?' + (c ? 'll=' + c : 'q=' + encodeURIComponent(q)) + '&navigate=yes' : '');
+    return 'https://www.google.com/maps/dir/?api=1&travelmode=driving' + (q ? '&destination=' + encodeURIComponent(c || q) + '&dir_action=navigate' : '');
+  }
+  const moving = () => S.values.speed > 3 && serverNow() - (S.ts.speed || 0) < 10;
+
+  function renderNav() {
+    for (const b of document.querySelectorAll('#appSeg button')) b.setAttribute('aria-pressed', b.dataset.app === navApp);
+    $('destGrid').innerHTML = dests.length ? dests.map((d, i) => editing
+      ? `<div class="dest-wrap editing"><div class="dest">${PIN_SVG}<span class="tx"><b>${esc(d.name)}</b><small>${esc(placeLabel(d.q))}</small></span></div>
+           <button type="button" class="del" data-del="${i}" aria-label="Borrar ${esc(d.name)}" title="Borrar">${X_SVG}</button></div>`
+      : `<div class="dest-wrap"><a class="dest" href="${esc(navUrl(d.q))}" target="_blank" rel="noopener">${PIN_SVG}<span class="tx"><b>${esc(d.name)}</b><small>${esc(placeLabel(d.q))}</small></span></a></div>`
+    ).join('') : '<div class="empty-dest">Aún no hay destinos guardados.<br>Usa «Agregar destino» para guardar Casa, Trabajo u otros lugares frecuentes.</div>';
+    $('openApp').href = navUrl('');
+    $('openApp').textContent = 'Abrir ' + APP_NAME[navApp];
+    $('navHint').textContent = navApp === 'google'
+      ? 'Al tocar un destino se abre Google Maps navegando. Cuando vuelvas al panel, el mapa queda como ventana flotante y el panel le deja espacio abajo a la derecha. También puedes usar la pantalla dividida de Android.'
+      : 'Al tocar un destino se abre Waze navegando. Para ver Waze y el panel a la vez, usa la pantalla dividida de Android (Waze no tiene ventana flotante).';
+    renderNavState();
+  }
+  function renderNavState() {
+    const mv = moving();
+    $('addBtn').disabled = mv;
+    $('editBtn').hidden = !dests.length;
+    $('editBtn').textContent = editing ? 'Listo' : 'Editar';
+    $('editBtn').disabled = mv && !editing;
+    $('moveNote').hidden = !mv;
+  }
+  $('navBtn').onclick = () => { editing = false; $('destForm').hidden = true; renderNav(); $('navDlg').showModal(); };
+  $('navClose').onclick = () => $('navDlg').close();
+  $('navDlg').addEventListener('click', e => { if (e.target === $('navDlg')) $('navDlg').close(); });   // toque fuera de la ventana
+  for (const b of document.querySelectorAll('#appSeg button')) b.onclick = () => { navApp = b.dataset.app; store.set('clio-nav', navApp); renderNav(); };
+  function launched() {
+    if (navApp === 'google') setReserve(true);
+    setTimeout(() => $('navDlg').close(), 300);
+  }
+  $('openApp').onclick = launched;
+  $('destGrid').onclick = e => {
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const i = +del.dataset.del;
+      if (dests[i] && confirm(`¿Borrar el destino «${dests[i].name}»?`)) { dests.splice(i, 1); saveDests(); if (!dests.length) editing = false; renderNav(); }
+      return;
+    }
+    if (e.target.closest('a.dest')) launched();
+  };
+  $('addBtn').onclick = () => {
+    if (moving()) return;
+    editing = false; renderNav();
+    $('destForm').hidden = false; $('fName').value = ''; $('fPlace').value = ''; $('fName').focus();
+  };
+  $('fCancel').onclick = () => { $('destForm').hidden = true; };
+  $('fPlace').oninput = () => $('fPlace').setCustomValidity('');
+  $('destForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('fName').value.trim(), q = $('fPlace').value.trim();
+    if (!name || !q) return;
+    if (isLink(q) && !coordsOf(q)) {   // p. ej. enlaces cortos maps.app.goo.gl: no traen la ubicación
+      $('fPlace').setCustomValidity('Ese enlace no trae la ubicación. Escribe la dirección o el nombre del lugar.');
+      $('fPlace').reportValidity();
+      return;
+    }
+    dests.push({ name, q }); saveDests();
+    $('destForm').hidden = true; renderNav();
+  };
+  $('editBtn').onclick = () => { editing = !editing; $('destForm').hidden = true; renderNav(); };
+
+  // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa)
+  let reserve = store.get('clio-hole', '0') === '1';
+  function setReserve(on) {
+    reserve = on; store.set('clio-hole', on ? '1' : '0');
+    $('view-drive').classList.toggle('reserve', on);
+    $('holeBtn').setAttribute('aria-pressed', on);
+  }
+  $('holeBtn').onclick = () => setReserve(!reserve);
+  $('holeOff').onclick = () => setReserve(false);
+  setReserve(reserve);
+
+  // pantalla siempre encendida mientras se conduce
+  let wakeLock = null;
+  async function syncWakeLock() {
+    try {
+      if (tab === 'drive' && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
+        if (!wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+      } else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', syncWakeLock);
+
+  // ---------------- conexión con el adaptador ----------------
+  function setPill(kind, text, el = $('conn')) {
+    el.className = 'pill ' + kind; el.querySelector('span:last-child').textContent = text; el.title = text;
+  }
+  function connView() {
+    const s = S.status || '';
+    if (s === 'conectado') return ['good', DEMO ? 'Demo' : 'Conectado'];
+    if (s === 'sin adaptador') return ['critical', HAS_SERIAL ? 'Conectar OBD' : 'Sin Bluetooth'];
+    if (s === 'desconectado') return ['critical', /ECU/.test(S.error) ? 'ECU sin respuesta' : 'Sin conexión'];
+    return ['warning', s ? s.charAt(0).toUpperCase() + s.slice(1) + '…' : 'Conectando…'];
+  }
+  let autoShown = false;
+  function renderConn() {
+    const [k, t] = connView();
+    setPill(k, t);
+    if (S.status === 'sin adaptador' && !autoShown && !DEMO && !BRIDGE) { autoShown = true; openConn(); }   // primer uso
+    if ($('connDlg').open) renderConnDlg();
+  }
+  function renderConnDlg() {
+    const [k, t] = connView(), s = S.status;
+    setPill(k, t, $('connState'));
+    $('connDetail').textContent =
+      s === 'conectado' ? `${S.protocol || ''} · ${fmt(S.rate || 0, 1)} lecturas/s`
+      : s === 'desconectado' ? 'Reintentando… ' + (S.error ? '(' + S.error + ')' : '')
+      : s === 'sin adaptador' ? (HAS_SERIAL ? 'Aún no hay un adaptador autorizado en esta tablet.' : '')
+      : s === 'iniciando ECU' ? 'Adaptador conectado; esperando respuesta de la computadora del carro.' : '';
+    const real = !DEMO && !BRIDGE;
+    $('connNoSerial').hidden = HAS_SERIAL || !real;
+    $('connSteps').hidden = !real || !HAS_SERIAL || s === 'conectado';
+    $('pickBtn').hidden = !real || !HAS_SERIAL;
+    $('pickBtn').textContent = s === 'sin adaptador' ? 'Conectar adaptador' : 'Cambiar adaptador';
+    $('pickBtn').classList.toggle('primary', s === 'sin adaptador');
+    $('demoLink').textContent = DEMO ? 'Salir del modo demo' : 'Probar con datos simulados';
+    $('demoLink').href = DEMO ? './' : '?demo';
+    $('demoLink').hidden = !!BRIDGE;
+  }
+  function openConn() { renderConnDlg(); if (!$('connDlg').open) $('connDlg').showModal(); }
+  $('conn').onclick = openConn;
+  $('connClose').onclick = () => $('connDlg').close();
+  $('connDlg').addEventListener('click', e => { if (e.target === $('connDlg')) $('connDlg').close(); });
+  $('pickBtn').onclick = async () => {
+    try {
+      // Chrome muestra los dispositivos Bluetooth emparejados que ofrecen puerto serie (SPP)
+      const chosen = await navigator.serial.requestPort({ filters: [{ bluetoothServiceClassId: SPP }], allowedBluetoothServiceClassIds: [SPP] });
+      for (const p of await navigator.serial.getPorts()) if (p !== chosen && p.forget) await p.forget().catch(() => {});
+      engine.restart();
+    } catch (e) {
+      if (e.name !== 'NotFoundError') $('connDetail').textContent = 'No se pudo elegir el adaptador: ' + e.message;   // NotFoundError = canceló
+    }
+  };
+  // instalar como app (Chrome avisa cuando la página se puede instalar)
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
+  window.addEventListener('appinstalled', () => { installEvt = null; $('installBtn').hidden = true; });
+  $('installBtn').onclick = async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) {}
+    installEvt = null; $('installBtn').hidden = true;
+  };
+
+  function onState(st) {
+    S = st;
+    if (st.dtc_seq !== dtcSeq) { dtcSeq = st.dtc_seq; dtcLog = dtc.snapshot().events; renderDtcLog(); }
+    renderConn(); renderDtc();
+  }
+  hub.listeners.push(onState);
+
+  // al volver a la app: reconectar de inmediato; al salir: guardar el registro pendiente
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hub.log) hub.log.flush(); } else engine.kick(); });
+  window.addEventListener('pagehide', () => { if (hub.log) hub.log.flush(); });
+
+  $('csvBtn').onclick = async () => {
+    const txt = hub.log ? await hub.log.csv() : null;
+    if (!txt) { alert('No se pudo leer el registro de la sesión.'); return; }
+    const d = new Date(hub.state.session.start * 1000);
+    const name = `sesion_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${DEMO ? '_demo' : ''}.csv`;
+    const url = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    const el = document.createElement('a');
+    el.href = url; el.download = name; document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
+  // ---------------- Información: indicadores ----------------
+  const IND = [
+    { k: 'rpm', name: 'RPM', unit: 'rpm', d: 0, y0: 0, minSpan: 1000 },
+    { k: 'speed', name: 'Velocidad', unit: 'km/h', d: 0, y0: 0, minSpan: 20 },
+    { k: 'throttle', name: 'Acelerador', unit: '%', d: 1, fixed: [0, 100] },
+    { k: 'coolant', name: 'Temperatura del refrigerante', unit: '°C', d: 0, minSpan: 10, ref: 105, status: coolantStatus,
+      desc: () => 'Normal en marcha: 85 – 100 °C. Alerta desde 105 °C (línea de referencia).' },
+    { k: 'battery', name: 'Voltaje de batería', unit: 'V', d: 1, minSpan: 1, status: batteryStatus,
+      desc: () => 'Motor andando: 13,2 – 14,8 V (alternador cargando). Motor apagado: 12,4 – 12,8 V.' },
+    { k: 'load', name: 'Carga calculada del motor', unit: '%', d: 1, fixed: [0, 100] },
+    { k: 'map', name: 'Presión del múltiple (MAP)', unit: 'kPa', d: 0, y0: 0, minSpan: 20,
+      desc: () => 'En ralentí suele estar en 30 – 40 kPa; con el motor apagado iguala la presión atmosférica.' },
+    { k: 'timing', name: 'Avance de encendido', unit: '° APMS', d: 1, minSpan: 5 },
+    { k: 'iat', name: 'Temperatura del aire de admisión', unit: '°C', d: 0, minSpan: 10 },
+    { k: 'stft', name: 'Corrección de mezcla · corto plazo', unit: '%', d: 1, minSpan: 10, ref: 0, signed: true,
+      desc: () => 'Ajuste instantáneo de la ECU; en lazo cerrado oscila alrededor de 0.' },
+    { k: 'ltft', name: 'Corrección de mezcla · largo plazo', unit: '%', d: 1, minSpan: 10, ref: 0, signed: true, status: ltftStatus,
+      desc: v => v == null ? '' : Math.abs(v) < 5 ? 'Dentro de lo normal (±5 %).' : v < 0
+        ? 'La ECU quita combustible de forma permanente: la mezcla tiende a rica.'
+        : 'La ECU agrega combustible de forma permanente: la mezcla tiende a pobre (¿entrada de aire?).' },
+    { k: 'o2_1', name: 'Sonda lambda 1 · antes del catalizador', unit: 'V', d: 3, fixed: [0, 1], ref: 0.45,
+      desc: v => v == null ? '' : (v > 0.45 ? 'Ahora: rica (> 0,45 V). ' : 'Ahora: pobre (< 0,45 V). ') + 'En lazo cerrado debe oscilar entre ~0,1 y 0,9 V.' },
+    { k: 'o2_2', name: 'Sonda lambda 2 · después del catalizador', unit: 'V', d: 3, fixed: [0, 1], ref: 0.45,
+      desc: () => 'Una señal estable (≈ 0,5 – 0,7 V) indica un catalizador sano.' },
+  ];
+
+  const lowerBound = (a, t) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m][0] < t) lo = m + 1; else hi = m; } return lo; };
+  function niceTicks(lo, hi) {
+    // pasos 1-2-5 (y 2,5 solo cuando no genera etiquetas con decimales engañosos, p. ej. 25 o 0,25)
+    const raw = (hi - lo || 1) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    const m = f <= 1 ? 1 : f <= 2 ? 2 : (f <= 2.5 && mag !== 1) ? 2.5 : f <= 5 ? 5 : 10, step = m * mag;
+    const dec = Math.max(0, Math.ceil(-Math.log10(step) - 1e-9) + (m === 2.5 ? 1 : 0));
+    return { a: Math.floor(lo / step + 1e-9) * step, b: Math.ceil(hi / step - 1e-9) * step, step, dec };
+  }
+  function timeTicks(t0, t1) {
+    const span = t1 - t0, steps = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
+    const step = steps.find(s => span / s <= 5) || 7200, tz = new Date().getTimezoneOffset() * 60, ticks = [];
+    for (let t = Math.ceil((t0 - tz) / step) * step + tz; t <= t1; t += step) ticks.push(t);
+    return { ticks, sec: step < 60 };
+  }
+  function windowRange() {
+    const t1 = serverNow();
+    let t0 = WIN ? t1 - WIN : (S.session.start || t1 - 60);
+    if (t1 - t0 < 60) t0 = t1 - 60;
+    return [t0, t1];
+  }
+  const valFmt = (cfg, v) => (cfg.signed ? sgn(v, cfg.d) : fmt(v, cfg.d));
+
+  class Trace {
+    constructor(card, cfg) {
+      this.cv = card.querySelector('canvas'); this.tip = card.querySelector('.tip'); this.cfg = cfg; this.hover = null;
+      this.cv.addEventListener('pointermove', e => { this.hover = e.clientX - this.cv.getBoundingClientRect().left; this.draw(); });
+      this.cv.addEventListener('pointerleave', () => { this.hover = null; this.draw(); });
+    }
+    draw() {
+      const cfg = this.cfg, cv = this.cv, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const c = cv.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+      const pts = hist[cfg.k] || [], [t0, t1] = windowRange(), i0 = Math.max(0, lowerBound(pts, t0) - 1);
+      let lo = Infinity, hi = -Infinity;
+      for (let i = i0; i < pts.length; i++) { const v = pts[i][1]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      let ya, yb;
+      if (cfg.fixed) [ya, yb] = cfg.fixed;
+      else {
+        if (lo === Infinity) { lo = cfg.y0 != null ? cfg.y0 : 0; hi = lo + cfg.minSpan; }
+        if (cfg.ref != null) { lo = Math.min(lo, cfg.ref); hi = Math.max(hi, cfg.ref); }
+        if (cfg.y0 != null) lo = Math.min(lo, cfg.y0);
+        if (hi - lo < cfg.minSpan) { const m = (hi + lo) / 2; lo = m - cfg.minSpan / 2; if (cfg.y0 != null) lo = Math.max(cfg.y0, lo); hi = lo + cfg.minSpan; }
+        [ya, yb] = [lo, hi];
+      }
+      const nt = niceTicks(ya, yb); ya = nt.a; yb = nt.b;
+      const L = 46, RR = 12, T = 8, B = 22, pw = W - L - RR, ph = H - T - B;
+      const X = t => L + (t - t0) / (t1 - t0) * pw, Y = v => T + ph - (v - ya) / (yb - ya) * ph;
+      c.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+      c.lineWidth = 1; c.textAlign = 'right'; c.textBaseline = 'middle';
+      const dec = nt.dec;
+      for (let v = ya; v <= yb + nt.step * 1e-6; v += nt.step) {
+        const y = Math.round(Y(v)) + .5;
+        c.strokeStyle = css('--grid'); c.beginPath(); c.moveTo(L, y); c.lineTo(W - RR, y); c.stroke();
+        const vv = Math.abs(v) < 1e-9 ? 0 : v;
+        c.fillStyle = css('--muted'); c.fillText((cfg.signed && vv > 0 ? '+' : '') + fmt(vv, dec), L - 6, y);
+      }
+      if (cfg.ref != null && cfg.ref >= ya && cfg.ref <= yb) {
+        const y = Math.round(Y(cfg.ref)) + .5;
+        c.strokeStyle = css('--ink-2'); c.globalAlpha = .45; c.beginPath(); c.moveTo(L, y); c.lineTo(W - RR, y); c.stroke(); c.globalAlpha = 1;
+      }
+      const tt = timeTicks(t0, t1);
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = css('--muted');
+      for (const t of tt.ticks) { const x = X(t); if (x > L + 18 && x < W - RR - 18) c.fillText(clock(t, tt.sec), x, H - 6); }
+
+      // línea (agrupada por columna de píxel para que sea rápida con miles de puntos; se corta en huecos > 30 s)
+      c.save(); c.beginPath(); c.rect(L, T - 6, pw, ph + 12); c.clip();
+      c.strokeStyle = css('--s1'); c.lineWidth = 2; c.lineJoin = 'round'; c.lineCap = 'round';
+      c.beginPath();
+      let started = false, bx = null, bmin = 0, bmax = 0, bfirst = 0, blast = 0, lastT = null;
+      const flush = () => {
+        if (bx === null) return;
+        if (!started) { c.moveTo(bx, Y(bfirst)); started = true; } else c.lineTo(bx, Y(bfirst));
+        if (bmin !== bmax) { c.lineTo(bx, Y(bmin)); c.lineTo(bx, Y(bmax)); }
+        c.lineTo(bx, Y(blast)); bx = null;
+      };
+      for (let i = i0; i < pts.length; i++) {
+        const t = pts[i][0], v = pts[i][1];
+        if (lastT !== null && t - lastT > 30) { flush(); c.stroke(); c.beginPath(); started = false; }
+        lastT = t;
+        const x = Math.round(X(t) * 2) / 2;
+        if (x !== bx) { flush(); bx = x; bmin = bmax = bfirst = blast = v; }
+        else { if (v < bmin) bmin = v; if (v > bmax) bmax = v; blast = v; }
+      }
+      flush(); c.stroke();
+      const lastP = pts[pts.length - 1];
+      if (lastP && lastP[0] >= t0) {
+        c.beginPath(); c.arc(X(lastP[0]), Y(lastP[1]), 4, 0, Math.PI * 2); c.fillStyle = css('--s1'); c.fill();
+        c.lineWidth = 2; c.strokeStyle = css('--surface'); c.stroke();
+      }
+      c.restore();
+
+      // tooltip
+      if (this.hover != null && this.hover >= L && this.hover <= W - RR && pts.length > i0) {
+        const th = t0 + (this.hover - L) / pw * (t1 - t0);
+        let j = lowerBound(pts, th);
+        if (j >= pts.length || (j > i0 && Math.abs(pts[j - 1][0] - th) < Math.abs(pts[j][0] - th))) j--;
+        const p = pts[Math.max(i0, j)];
+        if (p && p[0] >= t0 - 1) {
+          const x = Math.round(X(p[0])) + .5, y = Y(p[1]);
+          c.strokeStyle = css('--baseline'); c.lineWidth = 1; c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke();
+          c.beginPath(); c.arc(x, y, 4.5, 0, Math.PI * 2); c.fillStyle = css('--s1'); c.fill(); c.lineWidth = 2; c.strokeStyle = css('--surface'); c.stroke();
+          this.tip.innerHTML = `<span class="t">${clock(p[0])}</span> &nbsp;<b class="num">${valFmt(cfg, p[1])} ${esc(cfg.unit)}</b>`;
+          this.tip.hidden = false;
+          const tw = this.tip.offsetWidth;
+          this.tip.style.left = (x + 12 + tw > W ? x - tw - 12 : x + 12) + 'px';
+          return;
+        }
+      }
+      this.tip.hidden = true;
+    }
+  }
+
+  const indGrid = $('indGrid');
+  for (const cfg of IND) {
+    const a = document.createElement('article');
+    a.className = 'card ind';
+    a.innerHTML = `<div class="ind-top"><h3>${esc(cfg.name)}</h3><span class="chip" hidden><i class="ic"></i><span></span></span></div>
+      <div class="val num"><span class="v">—</span><small>${esc(cfg.unit)}</small></div>
+      <div class="stats num">—</div>
+      <div class="chart"><canvas role="img" aria-label="Historial de ${esc(cfg.name)}"></canvas><div class="tip" hidden></div></div>
+      <p class="desc"></p>`;
+    indGrid.appendChild(a);
+    cfg.v = a.querySelector('.v'); cfg.st = a.querySelector('.stats'); cfg.chip = a.querySelector('.chip'); cfg.desc_el = a.querySelector('.desc');
+    cfg.chart = new Trace(a, cfg);
+  }
+  const stateCard = document.createElement('article');
+  stateCard.className = 'card ind';
+  stateCard.innerHTML = `<div class="ind-top"><h3>Estados reportados por la ECU</h3></div>
+    <div class="stats" style="margin-top:8px">Sistema de combustible: <b id="fuelNow">—</b></div><ul class="changes" id="fuelChanges"></ul>
+    <div class="stats" style="margin-top:14px">Luz check engine: <b id="milNow">—</b></div><ul class="changes" id="milChanges"></ul>`;
+  indGrid.appendChild(stateCard);
+
+  function changesList(key, el) {
+    const arr = (hist[key] || []).slice(-6).reverse();
+    el.innerHTML = arr.length ? arr.map(p => `<li><span class="tm">${dateTime(p[0]).slice(6)}</span><span>${esc(p[1])}</span></li>`).join('')
+      : '<li><span class="tm">—</span><span>Sin lecturas todavía</span></li>';
+  }
+
+  function updateInfo() {
+    const now = serverNow(), [t0] = windowRange();
+    for (const cfg of IND) {
+      const pts = hist[cfg.k] || [];
+      let n = 0, sum = 0, mn = Infinity, mx = -Infinity;
+      for (let i = lowerBound(pts, t0); i < pts.length; i++) { const v = pts[i][1]; n++; sum += v; if (v < mn) mn = v; if (v > mx) mx = v; }
+      const v = S.values[cfg.k], t = S.ts[cfg.k];
+      cfg.v.textContent = v == null ? '—' : valFmt(cfg, v);
+      cfg.st.innerHTML = n
+        ? `Mín <b>${valFmt(cfg, mn)}</b> · Máx <b>${valFmt(cfg, mx)}</b> · Prom <b>${valFmt(cfg, sum / n)}</b> · <b>${fmt(n)}</b> lecturas` + (t ? ` · ${ago(now - t)}` : '')
+        : 'Sin lecturas en este periodo' + (t ? ` · última ${ago(now - t)}` : '');
+      const st = cfg.status && v != null ? cfg.status(v) : null;
+      cfg.chip.hidden = !st; if (st) setChip(cfg.chip, st[0], st[1]);
+      cfg.desc_el.textContent = cfg.desc ? cfg.desc(v) : '';
+      cfg.chart.draw();
+    }
+    $('fuelNow').textContent = S.values.fuel_sys || '—';
+    $('milNow').textContent = S.values.mil ? milLabel(S.values.mil) : '—';
+    changesList('fuel_sys', $('fuelChanges')); changesList('mil', $('milChanges'));
+
+    const ss = S.session || {};
+    $('sess').innerHTML = ss.start
+      ? `Sesión desde <b>${clock(ss.start)}</b> · <b>${dur(now - ss.start)}</b> · <b>${fmt(S.readings || 0)}</b> lecturas · <b>${fmt(S.rate || 0, 1)}</b> lecturas/s · ${esc(S.protocol || '—')}`
+      : '—';
+    $('indSub').textContent = 'Lectura priorizada para ' + (S.mode === 'info' ? 'Información (todos los indicadores)' : 'Conducción') +
+      ' · pasa el mouse por un gráfico para ver cada lectura';
+    const ca = S.dtc && S.dtc.checked_at;
+    $('dtcChecked').textContent = ca ? `Última lectura de códigos: ${ago(now - ca)} · la ECU se consulta cada ~20 s` : 'Aún no se leen los códigos';
+    renderDtcActive();
+  }
+
+  // ---------------- Información: códigos de falla ----------------
+  function ctxText(c) {
+    if (!c) return '';
+    const parts = [];
+    if (c.rpm != null) parts.push(fmt(c.rpm) + ' rpm');
+    if (c.speed != null) parts.push(fmt(c.speed) + ' km/h');
+    if (c.coolant != null) parts.push(fmt(c.coolant) + ' °C');
+    if (c.throttle != null) parts.push('acelerador ' + fmt(c.throttle) + ' %');
+    if (c.load != null) parts.push('carga ' + fmt(c.load) + ' %');
+    if (c.map != null) parts.push('MAP ' + fmt(c.map) + ' kPa');
+    if (c.battery != null) parts.push(fmt(c.battery, 1) + ' V');
+    if (c.stft != null) parts.push('STFT ' + sgn(c.stft) + ' %');
+    if (c.ltft != null) parts.push('LTFT ' + sgn(c.ltft) + ' %');
+    if (c.fuel_sys) parts.push(c.fuel_sys);
+    return parts.join(' · ');
+  }
+  let activeSig = '';
+  function renderDtcActive() {
+    const d = S.dtc || {}, act = d.active || [], mil = d.mil, now = serverNow();
+    const sig = act.map(a => a.code + Math.round((now - a.last_seen) / 5)).join(',') + '|' + (mil ? mil.on : '') + '|' + (d.checked_at ? 1 : 0);
+    if (sig === activeSig) return;
+    activeSig = sig;
+    const box = $('dtcActive');
+    if (!d.checked_at) { box.innerHTML = '<div class="ok-state"><span class="chip"><i class="ic">•</i><span>Leyendo códigos…</span></span></div>'; return; }
+    if (!act.length) {
+      box.innerHTML = `<div class="ok-state"><span class="chip good"><i class="ic">✓</i><span>Sin códigos activos</span></span>
+        <p>La ECU no tiene fallas guardadas${mil ? (mil.on ? ', pero la luz check engine está encendida.' : ' y la luz check engine está apagada.') : '.'}</p></div>`;
+      return;
+    }
+    box.innerHTML = act.map(a => `<div class="dtc-item">
+        <div class="dtc-head"><span class="dtc-code">${esc(a.code)}</span><span class="chip critical"><i class="ic">✕</i><span>Activo</span></span></div>
+        <p>${esc(a.desc)}</p>
+        <p class="meta">Detectado ${dateTime(a.first_seen)} · confirmado ${ago(now - a.last_seen)}</p>
+        ${a.context ? `<p class="meta"><span class="k">Condiciones al detectarlo (lectura en vivo)</span>${esc(ctxText(a.context))}</p>` : ''}
+        ${a.freeze ? `<p class="meta"><span class="k">Datos congelados por la ECU${a.freeze.dtc ? ' (' + esc(a.freeze.dtc) + ')' : ''}</span>${esc(ctxText(a.freeze))}</p>` : ''}
+      </div>`).join('');
+  }
+  const EV = {
+    inicio: ['', 'Inicio de sesión'], detectado: ['critical', 'Código detectado'], resuelto: ['good', 'Ya no aparece'],
+    mil_on: ['critical', 'Check engine encendida'], mil_off: ['good', 'Check engine apagada'],
+  };
+  function renderDtcLog() {
+    const tb = $('dtcLog');
+    if (!dtcLog.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">Sin eventos registrados todavía.</td></tr>'; return; }
+    tb.innerHTML = dtcLog.map(e => {
+      const [k, label] = EV[e.type] || ['', e.type];
+      let code = e.code || '—', detail = e.desc || '';
+      if (e.type === 'inicio') {
+        const cs = e.codes || [];
+        code = cs.length ? cs.join(', ') : '—';
+        detail = cs.length ? `${cs.length} código(s) guardado(s) en la ECU` : 'La ECU no tenía códigos guardados';
+      }
+      if (e.type === 'resuelto') detail += e.since ? ` · activo desde ${dateTime(e.since)} (borrado o reparado)` : '';
+      if (e.type === 'mil_on') detail = 'La ECU encendió la luz de falla';
+      if (e.type === 'mil_off') detail = 'La ECU apagó la luz de falla';
+      let cond = e.context ? esc(ctxText(e.context)) : '';
+      if (e.freeze) cond += `<div class="ff">ECU: ${esc(ctxText(e.freeze))}</div>`;
+      return `<tr><td class="nowrap">${dateTime(e.t)}</td><td><span class="chip ${k}"><i class="ic">${ICON[k]}</i><span>${label}</span></span></td>
+        <td class="code">${esc(code)}</td><td>${esc(detail)}</td><td class="cond">${cond || '—'}</td></tr>`;
+    }).join('');
+  }
+
+  // ---------------- pestañas y periodo ----------------
+  function setTab(t) {
+    tab = t === 'info' ? 'info' : 'drive';
+    $('view-drive').hidden = tab !== 'drive'; $('view-info').hidden = tab !== 'info';
+    for (const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected', b.dataset.tab === tab);
+    store.set('clio-tab', tab);
+    history.replaceState(null, '', tab === 'info' ? '#informacion' : '#conduccion');
+    sched.setMode(tab); hub.update({ mode: tab });
+    if (tab === 'info') updateInfo();
+    syncWakeLock();
+  }
+  for (const b of document.querySelectorAll('.tab')) b.onclick = () => setTab(b.dataset.tab);
+  $('dtcChip').onclick = () => { setTab('info'); $('sec-dtc').scrollIntoView({ behavior: 'smooth' }); };
+  $('alert').onclick = $('dtcChip').onclick;   // toda la alerta (incluido «Ver detalle») lleva al detalle
+  function renderWin() { for (const b of document.querySelectorAll('#winSeg button')) b.setAttribute('aria-pressed', +b.dataset.win === WIN); }
+  for (const b of document.querySelectorAll('#winSeg button')) b.onclick = () => { WIN = +b.dataset.win; store.set('clio-win', WIN); renderWin(); updateInfo(); };
+  renderWin();
+
+  // ---------------- bucles ----------------
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.min(0.25, (t - last) / 1000); last = t;
+    if (tab === 'drive') { for (const d of dials) d.frame(dt); for (const m of minis) m.frame(); }
+    requestAnimationFrame(frame);
+  }
+  setInterval(() => {
+    const now = serverNow();
+    for (const d of dials) d.tick(now);
+    for (const m of minis) m.tick(now);
+    renderConn();
+    if ($('navDlg').open) renderNavState();
+  }, 500);
+  setInterval(() => { if (tab === 'info') updateInfo(); }, 1000);
+  window.addEventListener('resize', () => { if (tab === 'info') updateInfo(); });
+
+  const initial = location.hash === '#informacion' ? 'info' : location.hash === '#conduccion' ? 'drive' : store.get('clio-tab', 'drive');
+  setTab(initial);
+  renderDtcLog();
+  renderConn();
+  engine.run();
+  requestAnimationFrame(frame);
+  // guardar la app en la tablet para abrirla sin internet
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)))
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
