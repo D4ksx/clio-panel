@@ -210,10 +210,7 @@ button.pill:hover { color: var(--ink); }
 .m-bar i { display: block; width: 0; height: 100%; border-radius: 3px; background: var(--s1); }
 .m-s { display: flex; align-items: center; gap: 5px; min-height: 18px; color: var(--ink-2); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 
-.hole {
-  grid-area: hole; display: none; min-width: 0; min-height: 0; align-items: center; justify-content: center; padding: 8px;
-  border: 1.5px dashed var(--baseline); border-radius: 14px; color: var(--muted); font-size: 12px; text-align: center;
-}
+.hole { grid-area: hole; display: none; min-width: 0; min-height: 0; }   /* espacio vacío donde va la ventana de Maps */
 .hole-note {
   grid-area: note; display: none; min-width: 0; min-height: 0; overflow: hidden; flex-direction: column; align-items: center;
   justify-content: center; gap: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.3; text-align: center;
@@ -445,7 +442,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     <span>La ventana flotante va justo debajo</span>
     <button type="button" id="holeOff">Quitar espacio</button>
   </div>
-  <div class="hole" id="hole" aria-hidden="true">Mapa flotante</div>
+  <div class="hole" id="hole" aria-hidden="true"></div>
 </main>
 
 <!-- ===================== INFORMACIÓN ===================== -->
@@ -1536,10 +1533,10 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
 
   // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa).
   // Medidas tomadas con regla en la tablet (pantalla de 22 cm de ancho, sin contar el borde de 1 cm por lado):
-  // la ventana va de 18 a 21,5 cm desde el borde izquierdo de la pantalla (3,5 cm de ancho, a 0,5 cm del borde
+  // el hueco va de 17,5 a 21,5 cm desde el borde izquierdo de la pantalla (4 cm de ancho, a 0,5 cm del borde
   // derecho), su base coincide con la base de los tacómetros y su alto es 1 cm menos que el hueco original de 258 px.
   // El hueco tiene alto fijo y va pegado abajo: la alerta de fallas nunca lo cambia (solo achica los tacómetros).
-  const SCREEN_CM = 22, PIP_X0_CM = 18, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - cm;
+  const SCREEN_CM = 22, PIP_X0_CM = 17.5, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - cm;
   const wideLandscape = matchMedia('(orientation: landscape) and (min-width: 940px)');
   let reserve = store.get('clio-hole', '0') === '1';
   function layoutHole() {
