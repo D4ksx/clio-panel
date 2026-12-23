@@ -149,7 +149,7 @@ button.pill:hover { color: var(--ink); }
       "rpm rpm rpm speed speed speed note" "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
   }
   .drive-grid.reserve .hole, .drive-grid.reserve .hole-note { display: flex; }
-  .drive-grid.reserve .hole { margin-right: var(--hole-mr, 0px); }
+  .drive-grid.reserve .hole { margin-right: var(--hole-mr, 0px); height: var(--hole-h, auto); align-self: end; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .drive-grid { gap: 8px; padding: 8px 10px 10px; }
@@ -1536,10 +1536,11 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
 
   // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa).
   // Medidas tomadas con regla en la tablet (pantalla de 22 cm de ancho, sin contar el borde de 1 cm por lado):
-  // la ventana va de 18 a 21,5 cm desde el borde izquierdo de la pantalla (3,5 cm de ancho, a 0,5 cm del borde
-  // derecho) y su base coincide con la base de los tacómetros. Alto: 1 cm menos que el hueco anterior de 258 px.
-  // El hueco mide exactamente eso y no cambia con la alerta de fallas.
-  const SCREEN_CM = 22, PIP_X0_CM = 18, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - cm;
+  // el hueco va de 18,5 a 21,5 cm desde el borde izquierdo de la pantalla (3 cm de ancho, a 0,5 cm del borde
+  // derecho), su base coincide con la base de los tacómetros y su alto es 2 cm menos que el hueco original de 258 px
+  // (ajustes pedidos sobre la tablet: −1 cm arriba, luego −0,5 cm a la izquierda y −1 cm arriba).
+  // No cambia con la alerta de fallas.
+  const SCREEN_CM = 22, PIP_X0_CM = 18.5, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - 2 * cm;
   const wideLandscape = matchMedia('(orientation: landscape) and (min-width: 940px)');
   let reserve = store.get('clio-hole', '0') === '1';
   function layoutHole() {
@@ -1550,6 +1551,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     const W = window.innerWidth, cm = W / SCREEN_CM, padR = parseFloat(cs.paddingRight) || 0;
     g.style.setProperty('--hole-w', (W - padR - PIP_X0_CM * cm).toFixed(1) + 'px');                 // la columna empieza a 18 cm
     g.style.setProperty('--hole-mr', Math.max(0, W - PIP_X1_CM * cm - padR).toFixed(1) + 'px');     // y el hueco termina a 21,5 cm
+    g.style.setProperty('--hole-h', PIP_H_PX(cm).toFixed(1) + 'px');                                  // alto exacto, pegado abajo
     let D = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (!al.hidden) D -= al.offsetHeight + gap;
     // tacómetros grandes : pequeños = 1,55 : 1 (como sin hueco); la fila intermedia completa el alto del hueco
