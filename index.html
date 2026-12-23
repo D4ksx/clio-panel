@@ -132,18 +132,20 @@ button.pill:hover { color: var(--ink); }
   .alert button { display: none; }   /* en la franja se toca la alerta completa para ver el detalle */
   .alert .t { font-size: 16px; } .alert .codes { font-size: 13px; }
 }
-/* tablet horizontal a pantalla completa: hueco abajo a la derecha para la ventana flotante de Google Maps */
+/* tablet horizontal a pantalla completa: columna libre a la derecha para la ventana flotante de Google Maps.
+   Android la pone pegada al borde derecho (abajo por defecto, arriba si se arrastra) y es más alta que ancha:
+   en la tablet de 1000 puntos de ancho mide ~190 × 255, de ahí el ancho de la columna (22 % de la pantalla).
+   La alerta de fallas queda a la izquierda, así no cambia el espacio. */
 @media (orientation: landscape) and (min-width: 940px) {
   #holeBtn { display: inline-grid; }
   .drive-grid.reserve {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-areas: "rpm rpm rpm rpm rpm rpm speed speed speed speed speed speed" "thr thr thr cool cool cool batt batt batt hole hole hole";
+    grid-template-columns: repeat(6, minmax(0, 1fr)) clamp(200px, 22vw, 320px);
+    grid-template-areas: "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
   }
   .drive-grid.reserve.has-alert {
-    grid-template-areas: "alert alert alert alert alert alert alert alert alert alert alert alert"
-      "rpm rpm rpm rpm rpm rpm speed speed speed speed speed speed" "thr thr thr cool cool cool batt batt batt hole hole hole";
+    grid-template-areas: "alert alert alert alert alert alert hole" "rpm rpm rpm speed speed speed hole" "thr thr cool cool batt batt hole";
   }
-  .drive-grid.reserve .hole { display: flex; }
+  .drive-grid.reserve .hole { display: flex; justify-content: flex-start; padding-top: 18px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .drive-grid { gap: 8px; padding: 8px 10px 10px; }
@@ -434,7 +436,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   <div class="hole" id="hole">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></svg>
     <b>Espacio para el mapa flotante</b>
-    <span>Arrastra aquí la ventana de Google Maps</span>
+    <span>La ventana de Google Maps va en esta columna, abajo o arriba</span>
     <button type="button" id="holeOff">Quitar espacio</button>
   </div>
 </main>

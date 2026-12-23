@@ -1,7 +1,7 @@
 // Service worker: guarda la app en la tablet para que abra sin internet (en el carro).
 // Responde desde la caché al instante y, si hay conexión, descarga la versión nueva en segundo plano
 // (se usa en la siguiente apertura). Al publicar cambios, subir VERSION.
-const VERSION = 'clio-v2';
+const VERSION = 'clio-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
                 './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css'];
 
