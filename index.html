@@ -1536,11 +1536,10 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
 
   // hueco para la ventana flotante de Google Maps (solo se ve con la tablet horizontal a pantalla completa).
   // Medidas tomadas con regla en la tablet (pantalla de 22 cm de ancho, sin contar el borde de 1 cm por lado):
-  // el hueco va de 18,5 a 21,5 cm desde el borde izquierdo de la pantalla (3 cm de ancho, a 0,5 cm del borde
-  // derecho), su base coincide con la base de los tacómetros y su alto es 2 cm menos que el hueco original de 258 px
-  // (ajustes pedidos sobre la tablet: −1 cm arriba, luego −0,5 cm a la izquierda y −1 cm arriba).
-  // No cambia con la alerta de fallas.
-  const SCREEN_CM = 22, PIP_X0_CM = 18.5, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - 2 * cm;
+  // la ventana va de 18 a 21,5 cm desde el borde izquierdo de la pantalla (3,5 cm de ancho, a 0,5 cm del borde
+  // derecho), su base coincide con la base de los tacómetros y su alto es 1 cm menos que el hueco original de 258 px.
+  // El hueco tiene alto fijo y va pegado abajo: la alerta de fallas nunca lo cambia (solo achica los tacómetros).
+  const SCREEN_CM = 22, PIP_X0_CM = 18, PIP_X1_CM = 21.5, PIP_H_PX = cm => 258 - cm;
   const wideLandscape = matchMedia('(orientation: landscape) and (min-width: 940px)');
   let reserve = store.get('clio-hole', '0') === '1';
   function layoutHole() {
