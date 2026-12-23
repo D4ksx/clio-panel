@@ -260,6 +260,70 @@ a.dest:hover { background: var(--surface-3); }
 .steps { margin: 0; padding-left: 22px; color: var(--ink-2); display: grid; gap: 6px; }
 .steps b, .hint b { color: var(--ink); font-weight: 600; }
 
+/* ---------- recorridos (GPS) ---------- */
+.trip-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 960px) { .trip-layout { grid-template-columns: minmax(0, 1fr); } }
+.trip-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
+.trip-head .card-t { margin-bottom: 2px; }
+.trip-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.trip-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 12px 0; }
+.trip-stats:empty { display: none; }
+.tstat { padding: 8px 10px; border-radius: 10px; background: var(--surface-2); min-width: 0; }
+.tstat .k { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.tstat .v { display: block; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tstat .v small { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 2px; }
+.map-wrap { position: relative; height: 380px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
+@media (max-width: 600px) { .map-wrap { height: 300px; } }
+#map { position: absolute; inset: 0; }
+.map-empty {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center;
+  color: var(--muted); background: var(--surface-2); z-index: 500;
+}
+.map-note {
+  position: absolute; left: 10px; top: 10px; z-index: 600; max-width: calc(100% - 70px); padding: 6px 10px; border-radius: 8px;
+  background: rgba(13,13,13,.85); border: 1px solid var(--border); color: var(--ink-2); font-size: 12px;
+}
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.legend .sw { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); }
+.legend .sw i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+.legend .mk { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); }
+.gps-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; margin-bottom: 10px; }
+.gps-box .btn { align-self: flex-start; }
+.trip-list { list-style: none; margin: 0; padding: 0; max-height: 470px; overflow: auto; }
+.trip-row {
+  display: block; width: 100%; text-align: left; padding: 10px 10px; border: 0; border-radius: 10px; background: transparent;
+  cursor: pointer; border-bottom: 1px solid var(--grid);
+}
+.trip-row:hover { background: var(--surface-2); }
+.trip-row[aria-pressed="true"] { background: var(--surface-3); }
+.trip-row .tr-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; color: var(--ink); }
+.trip-row .tr-s { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.trip-row .chip { font-size: 11.5px; padding: 1px 8px 1px 3px; }
+.trip-row .chip .ic { width: 15px; height: 15px; font-size: 9.5px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--s1); animation: pulse 1.4s infinite; }
+.link-btn { border: 0; background: none; padding: 0; margin-top: 4px; color: var(--s1); font-weight: 600; font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.dtc-pin {
+  display: grid; place-items: center; border-radius: 50%; background: var(--critical); color: #fff; font-weight: 800; font-size: 14px;
+  border: 2px solid var(--page); box-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+/* Leaflet en tema oscuro */
+.leaflet-container { background: var(--surface-2); font: 12px/1.4 var(--font); }
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.5); }
+.leaflet-bar { border: 1px solid var(--border) !important; box-shadow: none !important; }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface-2); color: var(--ink); border-bottom-color: var(--border); }
+.leaflet-bar a:hover { background: var(--surface-3); }
+.leaflet-control-attribution { background: rgba(13,13,13,.75) !important; color: var(--muted); }
+.leaflet-control-attribution a { color: var(--ink-2); }
+.leaflet-tooltip {
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.4); font-size: 12px; padding: 4px 8px;
+}
+.leaflet-tooltip-top:before { border-top-color: var(--surface-2); }
+.leaflet-tooltip-bottom:before { border-bottom-color: var(--surface-2); }
+.leaflet-tooltip-left:before { border-left-color: var(--surface-2); }
+.leaflet-tooltip-right:before { border-right-color: var(--surface-2); }
+.leaflet-tooltip .t { color: var(--muted); }
+
 /* ---------- pestaña Información ---------- */
 .info { flex: 1; min-height: 0; overflow-y: auto; }
 .info-inner { max-width: 1440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 24px; }
@@ -405,6 +469,33 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       </div>
     </section>
 
+    <section id="sec-trips">
+      <div class="sec-head"><h2>Recorridos</h2><span class="sub">Se guardan solos cuando el carro se mueve · últimos 300 viajes</span></div>
+      <div class="trip-layout">
+        <div class="card trip-main">
+          <div class="trip-top">
+            <div class="trip-head"><h3 class="card-t" id="tripTitle">Recorridos</h3><div class="sub" id="tripMeta"></div></div>
+            <div class="trip-actions">
+              <button class="btn" id="gpxBtn" type="button" hidden>Descargar GPX</button>
+              <button class="btn" id="tripDel" type="button" hidden>Borrar</button>
+            </div>
+          </div>
+          <div class="trip-stats" id="tripStats"></div>
+          <div class="map-wrap">
+            <div id="map" role="img" aria-label="Mapa del recorrido"></div>
+            <div class="map-empty" id="mapEmpty">Aún no hay recorridos guardados.<br>Con el GPS activo, cada viaje se guarda solo desde que el carro empieza a moverse hasta 5 minutos detenido.</div>
+            <div class="map-note" id="mapNote" hidden>Sin internet: no carga el mapa de fondo, pero el recorrido se ve igual.</div>
+          </div>
+          <div class="legend" id="speedLegend"></div>
+        </div>
+        <div class="card trip-side">
+          <h3 class="card-t">Viajes</h3>
+          <div class="gps-box" id="gpsBox"></div>
+          <ul class="trip-list" id="tripList"></ul>
+        </div>
+      </div>
+    </section>
+
     <section>
       <div class="sec-head"><h2>Indicadores</h2><span class="sub" id="indSub">—</span></div>
       <div class="ind-grid" id="indGrid"></div>
@@ -492,6 +583,12 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   const ICON = { good: '✓', warning: '!', serious: '!', critical: '✕', '': '•' };
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
                   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  function download(text, name, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const el = document.createElement('a');
+    el.href = url; el.download = name; document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
 
   // =====================================================================
   //  MOTOR OBD (corre en la tablet; reemplaza a dashboard_server.py)
@@ -568,7 +665,11 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       this.history = {}; this.listeners = []; this.pending = false; this.log = null;
       this.state = { session: { id: Math.floor(now * 1000), start: now, demo }, status: 'iniciando', error: '', protocol: null,
                      rate: 0, mode: 'drive', readings: 0, values: {}, raw: {}, ts: {},
-                     dtc: { active: [], checked_at: null, mil: null }, dtc_seq: 0 };
+                     dtc: { active: [], checked_at: null, mil: null }, dtc_seq: 0, gps: { status: 'apagado' } };
+    }
+    pos() {   // última posición GPS (si tiene menos de 1 minuto), para ubicar los códigos de falla en el mapa
+      const g = this.state.gps;
+      return g && g.lat != null && Date.now() / 1000 - g.t < 60 ? [+g.lat.toFixed(6), +g.lon.toFixed(6)] : null;
     }
     notify() {
       if (this.pending) return;
@@ -613,9 +714,9 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       if (!this.started) { this.started = true; evs.push({ t: now, type: 'inicio', codes }); }
       for (const c of codes) {
         if (this.active[c]) { this.active[c].last_seen = now; continue; }
-        const item = { code: c, desc: describe(c), first_seen: now, last_seen: now, context, freeze };
+        const pos = this.hub.pos(), item = { code: c, desc: describe(c), first_seen: now, last_seen: now, context, freeze, pos };
         this.active[c] = item;
-        evs.push({ t: now, type: 'detectado', code: c, desc: item.desc, context, freeze });
+        evs.push({ t: now, type: 'detectado', code: c, desc: item.desc, context, freeze, pos });
       }
       for (const c of Object.keys(this.active)) {
         if (codes.includes(c)) continue;
@@ -630,7 +731,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       this.mil = mil;
       if (prev === null) { this.publish(null, false); return mil.dtc !== Object.keys(this.active).length; }
       if (prev.on === mil.on && prev.dtc === mil.dtc) return false;
-      const evs = prev.on !== mil.on ? [{ t: Date.now() / 1000, type: mil.on ? 'mil_on' : 'mil_off', context }] : [];
+      const evs = prev.on !== mil.on ? [{ t: Date.now() / 1000, type: mil.on ? 'mil_on' : 'mil_off', context, pos: this.hub.pos() }] : [];
       this.save(evs);
       this.publish(null, evs.length > 0);
       return true;
@@ -950,13 +1051,206 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     await tr.open();
     return tr;
   }
+  // =====================================================================
+  //  RECORRIDOS: GPS de la tablet -> viajes guardados en IndexedDB.
+  //  Un viaje empieza cuando el carro se mueve y termina tras 5 minutos detenido.
+  // =====================================================================
+  const TRIP = { startKmh: 8, moveKmh: 5, endIdleS: 300, resumeGapS: 600, minPtS: 3, minPtM: 8, maxPtS: 20, maxAcc: 50, keep: 300 };
+  const rad = d => d * Math.PI / 180;
+  const distM = (a1, o1, a2, o2) => {
+    const h = Math.sin(rad(a2 - a1) / 2) ** 2 + Math.cos(rad(a1)) * Math.cos(rad(a2)) * Math.sin(rad(o2 - o1) / 2) ** 2;
+    return 12742000 * Math.asin(Math.min(1, Math.sqrt(h)));
+  };
+  const idbReq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const idbDone = tx => new Promise(res => { tx.oncomplete = tx.onerror = tx.onabort = res; });
+
+  class TripStore {   // 'trips': resumen de cada viaje · 'tracks': sus puntos [t, lat, lon, km/h, rpm]
+    constructor(name) {
+      this.db = new Promise((res, rej) => {
+        if (!('indexedDB' in window)) return rej(new Error('sin IndexedDB'));
+        const r = indexedDB.open(name, 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('trips', { keyPath: 'id' }); r.result.createObjectStore('tracks', { keyPath: 'id' }); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      }).catch(e => { console.warn('recorridos desactivados:', e); return null; });
+    }
+    async list() {
+      const db = await this.db;
+      return db ? (await idbReq(db.transaction('trips').objectStore('trips').getAll())).sort((a, b) => b.start - a.start) : [];
+    }
+    async track(id) {
+      const db = await this.db, r = db && await idbReq(db.transaction('tracks').objectStore('tracks').get(id));
+      return r ? r.pts : [];
+    }
+    async put(meta, pts) {
+      const db = await this.db;
+      if (!db) return;
+      const tx = db.transaction(['trips', 'tracks'], 'readwrite');
+      tx.objectStore('trips').put(meta);
+      if (pts) tx.objectStore('tracks').put({ id: meta.id, pts });
+      await idbDone(tx);
+    }
+    async del(id) {
+      const db = await this.db;
+      if (!db) return;
+      const tx = db.transaction(['trips', 'tracks'], 'readwrite');
+      tx.objectStore('trips').delete(id); tx.objectStore('tracks').delete(id);
+      await idbDone(tx);
+    }
+    async prune(keep) { for (const m of (await this.list()).slice(keep)) await this.del(m.id); }
+  }
+
+  class TripRecorder {
+    constructor(hub, store, before) {
+      Object.assign(this, { hub, store });
+      this.trip = null; this.pts = []; this.anchor = null; this.prev = null; this.distRef = null;
+      this.lastMove = 0; this.lastSave = 0; this.onChange = () => {};
+      this.ready = Promise.resolve(before).then(() => this.resume());
+      setInterval(() => this.tick(), 15000);
+    }
+    async resume() {   // si la app se cerró en medio de un viaje y se reabre pronto, el viaje continúa
+      await this.store.prune(TRIP.keep);
+      const last = (await this.store.list())[0];
+      if (last && !last.done) {
+        if (Date.now() / 1000 - last.end < TRIP.resumeGapS) {
+          this.trip = last; this.pts = await this.store.track(last.id); this.lastMove = last.end;
+          const p = this.pts[this.pts.length - 1];
+          if (p) this.distRef = { t: p[0], lat: p[1], lon: p[2] };
+        } else { last.done = true; await this.store.put(last); }
+      }
+      this.onChange();
+    }
+    obd() {
+      const st = this.hub.state, now = Date.now() / 1000, f = k => (st.ts[k] && now - st.ts[k] < 5 ? st.values[k] : null);
+      return { kmh: f('speed'), rpm: f('rpm') };
+    }
+    point(f, kmh, rpm) {
+      return [Math.round(f.t * 10) / 10, +f.lat.toFixed(6), +f.lon.toFixed(6), kmh == null ? null : Math.round(kmh), rpm == null ? null : Math.round(rpm)];
+    }
+    onFix(f) {
+      if (!(f.acc <= TRIP.maxAcc)) return;   // posiciones muy imprecisas no se usan
+      const o = this.obd(), prev = this.prev;
+      let kmh = o.kmh != null ? o.kmh : f.kmh;   // la velocidad de la ECU manda; si no hay, la del GPS
+      if (kmh == null && prev && f.t > prev.t) kmh = distM(prev.lat, prev.lon, f.lat, f.lon) / (f.t - prev.t) * 3.6;
+      this.prev = f;
+      if (!this.trip) {
+        if (!this.anchor) { this.anchor = f; return; }
+        const disp = distM(this.anchor.lat, this.anchor.lon, f.lat, f.lon);
+        if ((kmh != null && kmh >= TRIP.startKmh) || disp >= Math.max(50, 2 * f.acc)) {
+          this.startTrip(this.anchor, prev ? Math.max(prev.t, f.t - 30) : f.t, f, kmh, o.rpm);
+        } else if (disp >= 15 || f.acc < this.anchor.acc) this.anchor = f;
+        return;
+      }
+      const t = this.trip, dtPrev = prev ? Math.min(10, Math.max(0, f.t - prev.t)) : 0;
+      if (kmh != null && kmh >= TRIP.moveKmh) { t.moving_s += dtPrev; this.lastMove = f.t; }
+      if (kmh != null) t.max_kmh = Math.max(t.max_kmh, kmh);
+      // distancia: ignora el "baile" del GPS con el carro detenido y los saltos imposibles
+      const dr = distM(this.distRef.lat, this.distRef.lon, f.lat, f.lon), dtr = f.t - this.distRef.t;
+      if (o.kmh !== 0 && dr >= Math.max(5, f.acc * 0.5) && (dtr <= 0 || dr / dtr * 3.6 < 250)) { t.dist_m += dr; this.distRef = f; }
+      const last = this.pts[this.pts.length - 1], d = distM(last[1], last[2], f.lat, f.lon), dt = f.t - last[0];
+      if ((dt >= TRIP.minPtS && d >= TRIP.minPtM) || dt >= TRIP.maxPtS) this.pts.push(this.point(f, kmh, o.rpm));
+      t.end = f.t; t.n = this.pts.length;
+      if (f.t - this.lastMove > TRIP.endIdleS) this.endTrip();
+      else if (f.t - this.lastSave > 15) this.save();
+    }
+    startTrip(a, t0, f, kmh, rpm) {
+      this.trip = { id: Math.round(t0 * 1000), start: t0, end: f.t, dist_m: distM(a.lat, a.lon, f.lat, f.lon), moving_s: 0,
+                    max_kmh: kmh || 0, done: false, n: 2 };
+      this.pts = [this.point({ ...a, t: t0 }, 0, null), this.point(f, kmh, rpm)];
+      this.distRef = f; this.lastMove = f.t;
+      this.save(); this.onChange();
+    }
+    endTrip() {
+      const t = this.trip;
+      if (!t) return;
+      const cut = this.lastMove + 5;   // el viaje termina cuando el carro se detuvo, no 5 minutos después
+      while (this.pts.length > 2 && this.pts[this.pts.length - 1][0] > cut) this.pts.pop();
+      t.end = Math.min(t.end, Math.max(cut, this.pts[this.pts.length - 1][0]));
+      t.done = true; t.n = this.pts.length;
+      this.save();
+      this.trip = null; this.pts = []; this.anchor = this.prev;
+      this.onChange();
+    }
+    tick() {   // cada 15 s; la velocidad de la ECU también cuenta como movimiento (túneles, sin señal GPS)
+      if (!this.trip) return;
+      const now = Date.now() / 1000, o = this.obd();
+      if (o.kmh != null && o.kmh >= TRIP.moveKmh) this.lastMove = now;
+      if (now - this.lastMove > TRIP.endIdleS) this.endTrip();
+    }
+    save() { if (!this.trip) return; this.lastSave = Date.now() / 1000; this.store.put({ ...this.trip }, this.pts.slice()); }
+  }
+
+  class GpsSource {   // GPS real de la tablet
+    constructor(hub, onFix) { this.hub = hub; this.onFix = onFix; this.watch = null; }
+    set(status, extra = {}) { this.hub.state.gps = { ...this.hub.state.gps, status, ...extra }; this.hub.notify(); }
+    async init() {   // arranca solo si el permiso ya se dio; si no, espera el botón «Activar GPS» (nunca pregunta manejando)
+      if (!('geolocation' in navigator)) return this.set('sin gps');
+      let st = 'prompt';
+      try { st = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) {}
+      if (st === 'granted') this.start(); else this.set(st === 'denied' ? 'denegado' : 'apagado');
+    }
+    start() {
+      if (this.watch != null || !('geolocation' in navigator)) return;
+      this.set('esperando');
+      this.watch = navigator.geolocation.watchPosition(p => {
+        const c = p.coords, f = { t: p.timestamp / 1000, lat: c.latitude, lon: c.longitude, acc: c.accuracy,
+                                   kmh: c.speed != null && c.speed >= 0 ? c.speed * 3.6 : null };
+        this.set('activo', { t: f.t, lat: f.lat, lon: f.lon, acc: f.acc });
+        this.onFix(f);
+      }, e => {
+        if (e.code === 1) { navigator.geolocation.clearWatch(this.watch); this.watch = null; this.set('denegado'); }
+        else if (this.hub.state.gps.status !== 'activo' || e.code === 2) this.set(e.code === 2 ? 'sin señal' : 'esperando');
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
+    }
+  }
+  class SimGps {   // demo: posición que avanza con la velocidad simulada de la ECU
+    constructor(hub, onFix) { this.hub = hub; this.onFix = onFix; this.lat = 4.6486; this.lon = -74.0628; this.h = 0.6; this.t = 0; }
+    step(dt, kmh) {
+      this.t += dt;
+      this.h += (Math.sin(this.t / 17) * 0.06 + Math.sin(this.t / 5.3) * 0.02) * dt;
+      const m = kmh / 3.6 * dt;
+      this.lat += m * Math.cos(this.h) / 111320;
+      this.lon += m * Math.sin(this.h) / (111320 * Math.cos(rad(this.lat)));
+    }
+    init() { this.start(); }
+    start() {
+      if (this.timer) return;
+      this.timer = setInterval(() => {
+        const now = Date.now() / 1000, st = this.hub.state, v = st.ts.speed && now - st.ts.speed < 5 ? st.values.speed : 0;
+        this.step(1, v);
+        st.gps = { status: 'demo', t: now, lat: this.lat, lon: this.lon, acc: 5 };
+        this.onFix({ t: now, lat: this.lat, lon: this.lon, acc: 5, kmh: v });
+      }, 1000);
+    }
+  }
+  async function seedDemoTrips(store) {   // demo: dos viajes de ayer para ver la lista y el mapa
+    if ((await store.list()).length) return;
+    const g = new SimGps(null, null), base = Date.now() / 1000 - 27 * 3600;
+    for (const [i, len] of [[0, 1500], [1, 960]]) {
+      const t0 = base + i * 9 * 3600, pts = [];
+      let dist = 0, mov = 0, max = 0;
+      g.lat = 4.6486 + i * 0.012; g.lon = -74.0628 - i * 0.015; g.h = i ? 2.4 : 0.6; g.t = i * 40;
+      for (let s = 0; s <= len; s += 3) {
+        const kmh = Math.max(0, 38 + 30 * Math.sin(s / 140) + 14 * Math.sin(s / 23) - (s % 420 < 45 ? 80 : 0));
+        const la = g.lat, lo = g.lon;
+        g.step(3, kmh);
+        if (pts.length) dist += distM(la, lo, g.lat, g.lon);
+        if (kmh >= TRIP.moveKmh) mov += 3;
+        max = Math.max(max, kmh);
+        pts.push([t0 + s, +g.lat.toFixed(6), +g.lon.toFixed(6), Math.round(kmh), Math.round(800 + kmh * 32)]);
+      }
+      await store.put({ id: Math.round(t0 * 1000), start: t0, end: t0 + len, dist_m: dist, moving_s: mov, max_kmh: max, done: true, n: pts.length }, pts);
+    }
+  }
   const hub = new Hub(DEMO), sched = new Scheduler(), dtc = new DtcManager(hub, !DEMO);
   if ('indexedDB' in window) hub.log = new SessionLog(DEMO ? 'clio-demo' : 'clio-log', hub.state.session);
   const engine = new Engine(hub, dtc, sched,
     DEMO ? async () => new SimTransport()
     : BRIDGE ? async () => { const t = new WsTransport(BRIDGE); await t.open(); return t; }
     : connectSerial);
-  window.clio = { hub, dtc, sched, engine };   // para revisar desde la consola del navegador
+  const tripStore = new TripStore(DEMO ? 'clio-demo-trips' : 'clio-trips');
+  const trips = new TripRecorder(hub, tripStore, DEMO ? seedDemoTrips(tripStore) : null);
+  const gps = DEMO ? new SimGps(hub, f => trips.onFix(f)) : new GpsSource(hub, f => trips.onFix(f));
+  window.clio = { hub, dtc, sched, engine, trips, gps };   // para revisar desde la consola del navegador
 
   // ---------------- estado de la interfaz ----------------
   let S = hub.state, hist = hub.history;
@@ -1241,11 +1535,18 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   $('holeOff').onclick = () => setReserve(false);
   setReserve(reserve);
 
-  // pantalla siempre encendida mientras se conduce
-  let wakeLock = null;
+  // pantalla encendida mientras se conduce. Con el carro apagado (sin ECU, sin movimiento y sin toques
+  // por 10 minutos) se libera, para que la tablet pueda apagar la pantalla y no gaste batería.
+  let wakeLock = null, lastTouch = Date.now() / 1000;
+  function carActive() {
+    const now = Date.now() / 1000, obdT = S.status === 'conectado' ? Math.max(0, ...Object.values(S.ts)) : 0;
+    return DEMO || now - Math.max(lastTouch, obdT, trips.lastMove || 0) < 600;
+  }
+  document.addEventListener('pointerdown', () => { lastTouch = Date.now() / 1000; syncWakeLock(); });
+  setInterval(() => syncWakeLock(), 30000);
   async function syncWakeLock() {
     try {
-      if (tab === 'drive' && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
+      if (tab === 'drive' && document.visibilityState === 'visible' && carActive() && 'wakeLock' in navigator) {
         if (!wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
       } else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
     } catch (e) { wakeLock = null; }
@@ -1321,18 +1622,15 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   hub.listeners.push(onState);
 
   // al volver a la app: reconectar de inmediato; al salir: guardar el registro pendiente
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hub.log) hub.log.flush(); } else engine.kick(); });
-  window.addEventListener('pagehide', () => { if (hub.log) hub.log.flush(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hub.log) hub.log.flush(); trips.save(); } else engine.kick(); });
+  window.addEventListener('pagehide', () => { if (hub.log) hub.log.flush(); trips.save(); });
 
   $('csvBtn').onclick = async () => {
     const txt = hub.log ? await hub.log.csv() : null;
     if (!txt) { alert('No se pudo leer el registro de la sesión.'); return; }
     const d = new Date(hub.state.session.start * 1000);
     const name = `sesion_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${DEMO ? '_demo' : ''}.csv`;
-    const url = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
-    const el = document.createElement('a');
-    el.href = url; el.download = name; document.body.appendChild(el); el.click(); el.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    download(txt, name, 'text/csv;charset=utf-8');
   };
 
   // ---------------- Información: indicadores ----------------
@@ -1530,6 +1828,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     const ca = S.dtc && S.dtc.checked_at;
     $('dtcChecked').textContent = ca ? `Última lectura de códigos: ${ago(now - ca)} · la ECU se consulta cada ~20 s` : 'Aún no se leen los códigos';
     renderDtcActive();
+    tickTrips();
   }
 
   // ---------------- Información: códigos de falla ----------------
@@ -1567,6 +1866,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
         <p class="meta">Detectado ${dateTime(a.first_seen)} · confirmado ${ago(now - a.last_seen)}</p>
         ${a.context ? `<p class="meta"><span class="k">Condiciones al detectarlo (lectura en vivo)</span>${esc(ctxText(a.context))}</p>` : ''}
         ${a.freeze ? `<p class="meta"><span class="k">Datos congelados por la ECU${a.freeze.dtc ? ' (' + esc(a.freeze.dtc) + ')' : ''}</span>${esc(ctxText(a.freeze))}</p>` : ''}
+        ${mapLink(a.first_seen, a.pos)}
       </div>`).join('');
   }
   const EV = {
@@ -1589,10 +1889,239 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       if (e.type === 'mil_off') detail = 'La ECU apagó la luz de falla';
       let cond = e.context ? esc(ctxText(e.context)) : '';
       if (e.freeze) cond += `<div class="ff">ECU: ${esc(ctxText(e.freeze))}</div>`;
+      if (e.pos) cond += `<div>${mapLink(e.t, e.pos)}</div>`;
       return `<tr><td class="nowrap">${dateTime(e.t)}</td><td><span class="chip ${k}"><i class="ic">${ICON[k]}</i><span>${label}</span></span></td>
         <td class="code">${esc(code)}</td><td>${esc(detail)}</td><td class="cond">${cond || '—'}</td></tr>`;
     }).join('');
   }
+
+  // ---------------- Información: recorridos ----------------
+  const RAMP = ['#184f95', '#256abf', '#3987e5', '#6da7ec', '#b7d3f6'];   // azul ordinal (validado sobre fondo oscuro)
+  const BINS = [20, 40, 60, 90], BIN_LBL = ['< 20', '20–40', '40–60', '60–90', '> 90'];
+  const speedBin = k => { let i = 0; if (k != null) while (i < BINS.length && k >= BINS[i]) i++; return i; };
+  $('speedLegend').innerHTML = '<span>Velocidad, km/h:</span>' + RAMP.map((c, i) => `<span class="sw"><i style="background:${c}"></i>${BIN_LBL[i]}</span>`).join('') +
+    '<span class="mk"><span class="dtc-pin" style="width:16px;height:16px;font-size:10px;border-width:1px">!</span>Código de falla</span>';
+  const hm = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + p2(m % 60) + ' min'; };
+  const dayLbl = t => {
+    const d = new Date(t * 1000), n = new Date();
+    const dd = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return dd === 0 ? 'Hoy' : dd === 1 ? 'Ayer' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1);
+  };
+  const isLive = m => !!(m && trips.trip && trips.trip.id === m.id);
+  function tripEvents(m) {   // códigos de falla y luz check engine ocurridos durante el viaje, con ubicación
+    if (!m) return [];
+    return dtc.events.filter(e => (e.type === 'detectado' || e.type === 'mil_on') && e.pos && e.t >= m.start - 30 && e.t <= m.end + 60);
+  }
+  function tripStatsOf(m) {
+    const d = Math.max(0, m.end - m.start);
+    return { d, idle: Math.max(0, d - m.moving_s), avg: m.moving_s > 30 ? m.dist_m / m.moving_s * 3.6 : null,
+             codes: tripEvents(m).filter(e => e.type === 'detectado').length };
+  }
+
+  let tripMetas = [], selTrip = null, selPts = [], map = null, routeLayer = null, hoverMk = null, proj = [], leafletP = null;
+  let tripsDirty = true, refreshing = false, lastTripDraw = 0, gpsSig = '', userPicked = false;
+  trips.onChange = () => { tripsDirty = true; if (tab === 'info') refreshTrips(); };
+
+  function loadLeaflet() {   // la librería del mapa se carga solo al abrir Información (no frena la Conducción)
+    if (window.L) return Promise.resolve(true);
+    if (!leafletP) leafletP = new Promise(res => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'vendor/leaflet/leaflet.css';
+      document.head.insertBefore(l, document.querySelector('style'));   // antes de nuestros estilos, que la ajustan al tema oscuro
+      const sc = document.createElement('script');
+      sc.src = 'vendor/leaflet/leaflet.js'; sc.onload = () => res(true); sc.onerror = () => res(false);
+      document.head.appendChild(sc);
+    });
+    return leafletP;
+  }
+  async function ensureMap() {
+    if (map) return map;
+    if (!(await loadLeaflet()) || map) return map;
+    map = L.map('map', { preferCanvas: true });
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    // mapa de OpenStreetMap (sin clave); el CSS lo oscurece para el tema, sin tocar los colores de la ruta
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>',
+    }).addTo(map);
+    let errs = 0;
+    tiles.on('tileerror', () => { if (++errs >= 3) $('mapNote').hidden = false; });
+    tiles.on('tileload', () => { errs = 0; $('mapNote').hidden = true; });
+    routeLayer = L.layerGroup().addTo(map);
+    map.on('zoomend', projectPts);
+    map.on('mousemove click', e => hoverAt(e.latlng));
+    map.on('mouseout', () => hoverAt(null));
+    return map;
+  }
+  function projectPts() { proj = map && map._loaded ? selPts.map(p => map.project([p[1], p[2]], map.getZoom())) : []; }
+  function hoverAt(ll) {   // punto del recorrido más cercano al cursor o al toque: hora, velocidad y rpm
+    let best = -1, bd = 24 * 24;
+    if (map && ll && proj.length) {
+      const q = map.project(ll, map.getZoom());
+      for (let i = 0; i < proj.length; i++) { const dx = proj[i].x - q.x, dy = proj[i].y - q.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+    }
+    if (best < 0) { if (hoverMk) { routeLayer.removeLayer(hoverMk); hoverMk = null; } return; }
+    const p = selPts[best];
+    const html = `<span class="t">${clock(p[0])}</span> &nbsp;<b>${p[3] == null ? '—' : fmt(p[3])} km/h</b>${p[4] != null ? ' · ' + fmt(p[4]) + ' rpm' : ''}`;
+    if (!hoverMk) {
+      hoverMk = L.circleMarker([p[1], p[2]], { radius: 6, color: css('--surface'), weight: 2, fillColor: css('--ink'), fillOpacity: 1, interactive: false })
+        .addTo(routeLayer).bindTooltip(html, { permanent: true, direction: 'top', offset: [0, -8] }).openTooltip();
+    } else { hoverMk.setLatLng([p[1], p[2]]); hoverMk.setTooltipContent(html); }
+  }
+  function drawTrip(fit) {
+    if (!map) return;
+    routeLayer.clearLayers(); hoverMk = null;
+    const pts = selPts;
+    if (!pts.length) { proj = []; return; }
+    const lls = pts.map(p => [p[1], p[2]]), line = c => ({ color: c, weight: 4, opacity: 1, interactive: false, lineJoin: 'round', lineCap: 'round' });
+    L.polyline(lls, { color: '#0d0d0d', weight: 8, opacity: 0.75, interactive: false, lineJoin: 'round' }).addTo(routeLayer);   // borde para separar del mapa
+    let run = [lls[0]], bin = speedBin(pts[Math.min(1, pts.length - 1)][3]);
+    for (let i = 1; i < pts.length; i++) {   // tramos del mismo color seguidos van en una sola línea
+      const b = speedBin(pts[i][3]);
+      if (b !== bin) { L.polyline(run, line(RAMP[bin])).addTo(routeLayer); run = [lls[i - 1]]; bin = b; }
+      run.push(lls[i]);
+    }
+    L.polyline(run, line(RAMP[bin])).addTo(routeLayer);
+    const live = isLive(selTrip);
+    L.circleMarker(lls[0], { radius: 6, color: css('--ink'), weight: 3, fillColor: css('--page'), fillOpacity: 1 })
+      .bindTooltip('Inicio · ' + clock(pts[0][0], false)).addTo(routeLayer);
+    L.circleMarker(lls[lls.length - 1], { radius: 7, color: css('--page'), weight: 2, fillColor: live ? css('--s1') : css('--ink'), fillOpacity: 1 })
+      .bindTooltip((live ? 'Ahora · ' : 'Fin · ') + clock(pts[pts.length - 1][0], false)).addTo(routeLayer);
+    const evs = tripEvents(selTrip);   // la luz check engine solo se marca si no hay un código leído junto a ella
+    for (const e of evs) if (e.type === 'detectado' || !evs.some(x => x.type === 'detectado' && Math.abs(x.t - e.t) < 120)) addDtcPin(e);
+    if (fit) map.fitBounds(L.latLngBounds(lls).pad(0.08), { maxZoom: 16 });
+    projectPts();
+  }
+  function addDtcPin(e, open) {
+    const icon = L.divIcon({ className: 'dtc-icon', html: '<div class="dtc-pin" style="width:24px;height:24px">!</div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+    const mk = L.marker(e.pos, { icon, keyboard: false }).addTo(routeLayer)
+      .bindTooltip(`<b>${esc(e.code || 'Check engine')}</b> ${esc(e.desc || 'la ECU encendió la luz de falla')}<br><span class="t">${dateTime(e.t)}</span>`,
+                   { direction: 'top', offset: [0, -12] });
+    if (open) mk.openTooltip();
+  }
+  async function loadMetas() {
+    const list = await trips.store.list();
+    if (trips.trip) {   // el viaje en curso, con sus datos al instante (en disco se guarda cada 15 s)
+      const i = list.findIndex(m => m.id === trips.trip.id);
+      if (i >= 0) list[i] = { ...trips.trip }; else list.unshift({ ...trips.trip });
+    }
+    return list;
+  }
+  async function refreshTrips(fitAlways) {
+    if (refreshing) { tripsDirty = true; return; }   // otra pasada cuando termine la actual
+    refreshing = true; tripsDirty = false;
+    try {
+      tripMetas = await loadMetas();
+      const prevId = selTrip && selTrip.id;   // se lee después de esperar: respeta lo que se eligió mientras tanto
+      selTrip = (userPicked && tripMetas.find(m => m.id === prevId)) || tripMetas[0] || null;
+      renderTripList();
+      await showTrip(fitAlways || !selTrip || selTrip.id !== prevId);
+    } finally { refreshing = false; }
+  }
+  async function showTrip(fit) {
+    const m = selTrip;
+    $('mapEmpty').hidden = !!m;
+    $('gpxBtn').hidden = $('tripDel').hidden = !m;
+    if (!m) { $('tripTitle').textContent = 'Recorridos'; $('tripMeta').textContent = ''; $('tripStats').innerHTML = ''; return; }
+    const live = isLive(m), pts = live ? trips.pts : await trips.store.track(m.id);
+    if (!selTrip || selTrip.id !== m.id) return;   // mientras se leía, se eligió otro viaje
+    selPts = pts;
+    $('tripDel').disabled = live;
+    renderTripSummary(m, live);
+    if (await ensureMap() && selTrip && selTrip.id === m.id) { map.invalidateSize(); drawTrip(fit || !map._loaded); }
+  }
+  function renderTripSummary(m, live) {
+    const s = tripStatsOf(m), day = dayLbl(m.start);
+    $('tripTitle').textContent = live ? `Viaje en curso · desde ${clock(m.start, false)}`
+      : `Viaje ${day === 'Hoy' ? 'de hoy' : day === 'Ayer' ? 'de ayer' : 'del ' + day} · ${clock(m.start, false)} – ${clock(m.end, false)}`;
+    $('tripMeta').textContent = fmt(m.n || selPts.length) + ' puntos GPS' + (live ? ' · se actualiza mientras el carro se mueve' : '') + ' · toca la ruta para ver hora y velocidad';
+    const tiles = [['Distancia', fmt(m.dist_m / 1000, 1), 'km'], ['Duración', hm(s.d), ''], ['En movimiento', hm(m.moving_s), ''], ['Detenido', hm(s.idle), ''],
+                   ['Vel. promedio', s.avg == null ? '—' : fmt(s.avg), 'km/h'], ['Vel. máxima', fmt(m.max_kmh), 'km/h'], ['Códigos de falla', fmt(s.codes), '']];
+    $('tripStats').innerHTML = tiles.map(([k, v, u]) => `<div class="tstat"><span class="k">${k}</span><span class="v">${v}${u ? `<small>${u}</small>` : ''}</span></div>`).join('');
+  }
+  function renderTripList() {
+    const ul = $('tripList');
+    if (!tripMetas.length) { ul.innerHTML = '<li class="sub" style="padding:8px 4px">Sin viajes todavía.</li>'; return; }
+    ul.innerHTML = tripMetas.map(m => {
+      const live = isLive(m), s = tripStatsOf(m);
+      return `<li><button type="button" class="trip-row" data-id="${m.id}" aria-pressed="${!!selTrip && selTrip.id === m.id}">
+        <span class="tr-t">${dayLbl(m.start)} · ${clock(m.start, false)}${live ? '' : ' – ' + clock(m.end, false)}
+          ${live ? '<span class="chip"><span class="live-dot"></span><span>En curso</span></span>' : ''}
+          ${s.codes ? `<span class="chip critical"><i class="ic">✕</i><span>${s.codes} código${s.codes > 1 ? 's' : ''}</span></span>` : ''}</span>
+        <span class="tr-s">${fmt(m.dist_m / 1000, 1)} km · ${hm(s.d)} · máx ${fmt(m.max_kmh)} km/h</span></button></li>`;
+    }).join('');
+  }
+  $('tripList').onclick = e => {
+    const b = e.target.closest('.trip-row');
+    if (!b) return;
+    selTrip = tripMetas.find(m => m.id === +b.dataset.id) || null;
+    userPicked = true;
+    renderTripList(); showTrip(true);
+  };
+  function renderGps() {
+    const g = S.gps || {}, st = g.status, sig = [st, Math.round(g.acc || 0), !!trips.trip].join('|');
+    if (sig === gpsSig) return;
+    gpsSig = sig;
+    let html;
+    if (st === 'apagado') html = '<span>Activa el GPS para que cada viaje se guarde solo.</span><button class="btn primary" type="button" id="gpsOn">Activar GPS</button>';
+    else if (st === 'esperando') html = '<span class="chip"><span class="live-dot"></span><span>Buscando señal GPS…</span></span>';
+    else if (st === 'activo' || st === 'demo') html = `<span class="chip good"><i class="ic">✓</i><span>${st === 'demo' ? 'GPS simulado (demo)' : 'GPS activo'}</span></span>
+      <span>Precisión ±${fmt(g.acc || 0)} m · ${trips.trip ? 'grabando el viaje actual' : 'el viaje empieza cuando el carro se mueva'}</span>`;
+    else if (st === 'denegado') html = '<span class="chip critical"><i class="ic">✕</i><span>Ubicación bloqueada</span></span><span>Actívala en Ajustes › Apps › Clio II › Permisos › Ubicación, o en Chrome › Configuración de sitios.</span>';
+    else if (st === 'sin señal') html = '<span class="chip warning"><i class="ic">!</i><span>Sin señal GPS</span></span><span>Reintentando…</span>';
+    else html = '<span>Este dispositivo no tiene GPS disponible.</span>';
+    $('gpsBox').innerHTML = html;
+    const b = $('gpsOn');
+    if (b) b.onclick = () => gps.start();
+  }
+  function tickTrips() {   // cada segundo con Información abierta
+    renderGps();
+    if (tripsDirty) { refreshTrips(); return; }
+    const live = trips.trip;
+    if (!live || refreshing || Date.now() - lastTripDraw < 5000) return;
+    lastTripDraw = Date.now();
+    const i = tripMetas.findIndex(m => m.id === live.id);
+    if (i < 0) { tripsDirty = true; return; }
+    tripMetas[i] = { ...live };
+    renderTripList();
+    if (selTrip && selTrip.id === live.id) { selTrip = tripMetas[i]; selPts = trips.pts; renderTripSummary(selTrip, true); drawTrip(false); }
+  }
+  $('gpxBtn').onclick = async () => {
+    const m = selTrip;
+    if (!m) return;
+    const pts = isLive(m) ? trips.pts : await trips.store.track(m.id), d = new Date(m.start * 1000), iso = t => new Date(t * 1000).toISOString();
+    const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Clio II Panel OBD" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+      `<trk><name>Viaje ${dateTime(m.start)}</name><trkseg>\n` +
+      pts.map(p => `<trkpt lat="${p[1]}" lon="${p[2]}"><time>${iso(p[0])}</time></trkpt>`).join('\n') + '\n</trkseg></trk>\n</gpx>\n';
+    download(xml, `viaje_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.gpx`, 'application/gpx+xml');
+  };
+  $('tripDel').onclick = async () => {
+    const m = selTrip;
+    if (!m || isLive(m) || !confirm(`¿Borrar el viaje del ${dateTime(m.start)}?`)) return;
+    await trips.store.del(m.id);
+    selTrip = null; tripsDirty = true; refreshTrips(true);
+  };
+  async function showOnMap(t, lat, lon) {   // desde un código de falla: abrir el viaje donde ocurrió
+    setTab('info');
+    tripMetas = await loadMetas();
+    const m = tripMetas.find(x => t >= x.start - 30 && t <= x.end + 60);
+    if (m) { selTrip = m; userPicked = true; renderTripList(); await showTrip(false); }
+    if (!(await ensureMap())) return;
+    $('mapEmpty').hidden = true;
+    map.invalidateSize();
+    if (!m) { routeLayer.clearLayers(); proj = []; }
+    map.setView([lat, lon], 16);
+    const ev = dtc.events.find(e => e.pos && Math.abs(e.t - t) < 1) || { t, pos: [lat, lon] };
+    if (!m) addDtcPin(ev, true);
+    $('sec-trips').scrollIntoView({ behavior: 'smooth' });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-map]');
+    if (!b) return;
+    const [t, la, lo] = b.dataset.map.split(',').map(Number);
+    showOnMap(t, la, lo);
+  });
+  window.clio.map = () => map;
+  const mapLink = (t, pos) => pos ? `<button type="button" class="link-btn" data-map="${t},${pos[0]},${pos[1]}">Ver en el mapa</button>` : '';
 
   // ---------------- pestañas y periodo ----------------
   function setTab(t) {
@@ -1602,7 +2131,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     store.set('clio-tab', tab);
     history.replaceState(null, '', tab === 'info' ? '#informacion' : '#conduccion');
     sched.setMode(tab); hub.update({ mode: tab });
-    if (tab === 'info') updateInfo();
+    if (tab === 'info') { tripsDirty = true; updateInfo(); }
     syncWakeLock();
   }
   for (const b of document.querySelectorAll('.tab')) b.onclick = () => setTab(b.dataset.tab);
@@ -1634,6 +2163,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   renderDtcLog();
   renderConn();
   engine.run();
+  trips.ready.then(() => gps.init());
   requestAnimationFrame(frame);
   // guardar la app en la tablet para abrirla sin internet
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)))
