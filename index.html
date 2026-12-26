@@ -7,6 +7,7 @@
 <title>Clio II</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('clio-theme') || 'azul'; } catch (e) {}</script>
 <style>
 :root {
   color-scheme: dark;
@@ -25,6 +26,20 @@
   --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+/* temas: cambian el color de acento, el riel de los tacómetros y un leve tinte del fondo.
+   Los colores de estado (bien / alerta / grave / crítico) son los mismos en todos los temas. */
+:root[data-theme="verde"] {
+  --page: #0b0f0d; --surface: #161c19; --surface-2: #1e2622; --surface-3: #28312c; --grid: #27302b; --baseline: #34403a;
+  --s1: #2aa58a; --track: #143a2f;
+}
+:root[data-theme="rojo"] {
+  --page: #100b0c; --surface: #1d1617; --surface-2: #271e20; --surface-3: #322729; --grid: #302628; --baseline: #3e3133;
+  --s1: #d6496a; --track: #46202a;
+}
+:root[data-theme="amarillo"] {
+  --page: #0f0e0a; --surface: #1c1a14; --surface-2: #25221b; --surface-3: #302c22; --grid: #2e2a21; --baseline: #3c372b;
+  --s1: #d4b04a; --track: #3d3318;
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
@@ -37,48 +52,58 @@ button { font: inherit; color: inherit; }
 
 /* ---------- barra superior ---------- */
 .topbar {
-  flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px;
-  border-bottom: 1px solid var(--border); background: var(--page);
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
+  padding: 6px 16px; border-bottom: 1px solid var(--border); background: var(--page);
 }
-.brand { display: flex; align-items: baseline; gap: 6px; margin-right: 4px; white-space: nowrap; }
+.tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tb-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.brand { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .brand b { font-size: 15px; font-weight: 650; }
 .brand span { color: var(--muted); font-size: 12px; }
 .tabs { display: flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 .tab { border: 0; background: transparent; color: var(--ink-2); font-weight: 600; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { background: var(--surface-3); color: var(--ink); }
-.spacer { flex: 1; }
-.pill, .chip-btn {
-  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border: 1px solid var(--border);
+.clock { display: flex; flex-direction: column; align-items: center; line-height: 1.1; white-space: nowrap; text-align: center; }
+.clock .tm { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.clock .tm small { margin-left: 4px; color: var(--ink-2); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.clock .dt { color: var(--muted); font-size: 12px; font-weight: 500; }
+.tb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink-2);
+  font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.tb-btn:hover { color: var(--ink); }
+.tb-btn svg { width: 18px; height: 18px; flex: none; }
+.tb-btn .tx:empty { display: none; }
+#navBtn svg { color: var(--s1); }
+.conn.good #connTxt { display: none; }   /* conectado: solo el punto verde */
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--border);
   border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 13px; white-space: nowrap;
 }
-.pill { padding-left: 12px; }
-.chip-btn, button.pill { cursor: pointer; }
-button.pill:hover { color: var(--ink); }
-.chip-btn:hover { color: var(--ink); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-.pill.good .dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
-.pill.warning .dot { background: var(--warning); animation: pulse 1s infinite; }
-.pill.critical .dot { background: var(--critical); }
+.good .dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.warning .dot { background: var(--warning); animation: pulse 1s infinite; }
+.critical .dot { background: var(--critical); }
 @keyframes pulse { 50% { opacity: .3; } }
 .icon-btn {
   display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border: 1px solid var(--border);
   border-radius: 9px; background: var(--surface); color: var(--ink-2); cursor: pointer;
 }
 .icon-btn:hover { color: var(--ink); }
-.icon-btn[aria-pressed="false"] { color: var(--muted); }
 .icon-btn svg { width: 18px; height: 18px; }
-.nav-btn { color: var(--ink); font-weight: 600; }
-.nav-btn svg { width: 18px; height: 18px; color: var(--s1); }
-#holeBtn { display: none; }
 @media (max-width: 720px) {
-  .brand, #connTxt, .chip-btn .tx { display: none; }
-  .topbar { gap: 8px; padding: 8px 10px; }
+  .brand, .clock .dt, #connTxt { display: none; }
+  .topbar { gap: 6px; padding: 6px 10px; }
   .tab { padding: 7px 10px; }
-  .pill { padding: 9px; } .chip-btn { padding: 5px; }
+  .clock .tm { font-size: 17px; }
 }
-@media (max-width: 520px) { #fsBtn { display: none; } }
-@media (max-width: 440px) { .tab { padding: 7px 8px; } }
+@media (max-width: 460px) {
+  .tab { padding: 7px 7px; font-size: 13px; }
+  .tb-btn { min-width: 32px; padding: 0 6px; }
+  .clock .tm small { display: none; }
+}
 
 /* iconos de estado (siempre con etiqueta de texto al lado) */
 .ic {
@@ -129,7 +154,7 @@ button.pill:hover { color: var(--ink); }
   #d-thr, #d-cool, #d-batt { display: none; }
   .drive-grid .mini-row { display: grid; }
   .alert { padding: 10px 12px; gap: 10px; } .alert .big-ic { width: 32px; height: 32px; font-size: 18px; }
-  .alert button { display: none; }   /* en la franja se toca la alerta completa para ver el detalle */
+  .alert #alertMore { display: none; }   /* en la franja se toca la alerta completa para ver el detalle; la X sigue */
   .alert .t { font-size: 16px; } .alert .codes { font-size: 13px; }
 }
 /* tablet horizontal a pantalla completa: hueco abajo a la derecha del tamaño de la ventana flotante de Google Maps
@@ -137,7 +162,6 @@ button.pill:hover { color: var(--ink); }
    El ancho (--hole-w, --hole-mr) y las alturas exactas de las filas los calcula layoutHole(), para que el hueco
    mida lo mismo con o sin alerta de fallas. */
 @media (orientation: landscape) and (min-width: 940px) {
-  #holeBtn { display: inline-grid; }
   .drive-grid.reserve {
     grid-template-columns: repeat(6, minmax(0, 1fr)) var(--hole-w, 184px);
     grid-template-rows: minmax(0, 1.2fr) minmax(0, .35fr) minmax(0, 1fr);
@@ -194,6 +218,8 @@ button.pill:hover { color: var(--ink); }
   flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
   padding: 8px 14px; cursor: pointer; font-weight: 600;
 }
+.alert .alert-x { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; }
+.alert .alert-x svg { width: 20px; height: 20px; }
 .alert.flash { animation: flash .45s ease-in-out 8 alternate; }
 @keyframes flash { to { background: color-mix(in srgb, var(--critical) 48%, var(--surface)); } }
 
@@ -261,6 +287,24 @@ a.dest:hover { background: var(--surface-3); }
 .form input:focus { outline: 2px solid var(--s1); outline-offset: -1px; }
 .form .row { display: flex; flex-wrap: wrap; gap: 8px; }
 .hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.theme-b {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--th-bg); color: var(--ink); font-weight: 600;
+}
+.theme-b[aria-pressed="true"] { border-color: var(--ink); }
+.theme-b .sw { width: 26px; height: 26px; border-radius: 50%; flex: none; border: 5px solid var(--th-track); border-top-color: var(--th-acc); border-right-color: var(--th-acc); }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 14px; border-top: 1px solid var(--grid); }
+.set-row b { display: block; font-size: 14px; }
+.set-row .sub { display: block; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font-weight: 600;
+}
+.toggle svg { width: 18px; height: 18px; }
+.toggle[aria-pressed="false"] { color: var(--muted); }
+.toggle[aria-pressed="true"] { background: var(--surface-3); }
+.set-k { display: block; margin-bottom: 8px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
 .conn-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .conn-state .sub { flex: 1; min-width: 200px; }
 .steps { margin: 0; padding-left: 22px; color: var(--ink-2); display: grid; gap: 6px; }
@@ -278,7 +322,7 @@ a.dest:hover { background: var(--surface-3); }
 .tstat .k { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
 .tstat .v { display: block; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tstat .v small { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 2px; }
-.map-wrap { position: relative; height: 380px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
+.map-wrap { position: relative; z-index: 0; height: 380px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
 @media (max-width: 600px) { .map-wrap { height: 300px; } }
 #map { position: absolute; inset: 0; }
 .map-empty {
@@ -332,6 +376,17 @@ a.dest:hover { background: var(--surface-3); }
 
 /* ---------- pestaña Información ---------- */
 .info { flex: 1; min-height: 0; overflow-y: auto; }
+.info-bar {
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--page) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.info-bar-in { max-width: 1440px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.info-bar .lbl { color: var(--muted); font-size: 12.5px; }
+.jump { display: flex; gap: 4px; margin-left: auto; }
+.jump button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.jump button:hover { background: var(--surface-2); color: var(--ink); }
+@media (max-width: 600px) { .jump, .info-bar .lbl { display: none; } }
+.info section { scroll-margin-top: 64px; }
 .info-inner { max-width: 1440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 24px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
@@ -397,26 +452,24 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><b>Clio II</b><span>K4</span></div>
-  <nav class="tabs" role="tablist" aria-label="Vistas">
-    <button class="tab" role="tab" id="tab-drive" data-tab="drive" aria-controls="view-drive" aria-selected="true">Conducción</button>
-    <button class="tab" role="tab" id="tab-info" data-tab="info" aria-controls="view-info" aria-selected="false">Información</button>
-  </nav>
-  <div class="spacer"></div>
-  <button class="chip-btn nav-btn" id="navBtn" type="button" title="Ir a un destino con Google Maps o Waze">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg><span class="tx">Ir a…</span>
-  </button>
-  <button class="chip-btn" id="dtcChip" type="button" title="Códigos de falla"><i class="ic">•</i><span class="tx">Revisando códigos…</span></button>
-  <button class="pill" id="conn" type="button"><span class="dot"></span><span id="connTxt">Conectando…</span></button>
-  <button class="icon-btn" id="holeBtn" type="button" aria-pressed="false" title="Dejar espacio para la ventana flotante de Google Maps">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></svg>
-  </button>
-  <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" title="Sonido de alerta de fallas">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path id="soundOff" d="M3 3l18 18" hidden/></svg>
-  </button>
-  <button class="icon-btn" id="fsBtn" type="button" title="Pantalla completa">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
-  </button>
+  <div class="tb-left">
+    <div class="brand"><b>Clio II</b><span>K4</span></div>
+    <nav class="tabs" role="tablist" aria-label="Vistas">
+      <button class="tab" role="tab" id="tab-drive" data-tab="drive" aria-controls="view-drive" aria-selected="true">Conducción</button>
+      <button class="tab" role="tab" id="tab-info" data-tab="info" aria-controls="view-info" aria-selected="false">Información</button>
+    </nav>
+  </div>
+  <div class="clock" aria-label="Hora y fecha"><span class="tm" id="clkTime">--:--</span><span class="dt" id="clkDate"></span></div>
+  <div class="tb-right">
+    <button class="tb-btn" id="navBtn" type="button" title="Ir a un destino con Google Maps o Waze" aria-label="Ir a un destino">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+    </button>
+    <button class="tb-btn" id="dtcChip" type="button" title="Códigos de falla"><i class="ic">•</i><span class="tx"></span></button>
+    <button class="tb-btn conn" id="conn" type="button"><span class="dot"></span><span id="connTxt">Conectando…</span></button>
+    <button class="tb-btn" id="setBtn" type="button" title="Ajustes: tema, sonido, espacio para Maps, pantalla completa" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+  </div>
 </header>
 
 <!-- ===================== CONDUCCIÓN ===================== -->
@@ -428,6 +481,9 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       <div class="codes" id="alertCodes"></div>
     </div>
     <button type="button" id="alertMore">Ver detalle</button>
+    <button type="button" class="alert-x" id="alertClose" title="Cerrar aviso" aria-label="Cerrar aviso">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
   </div>
   <div class="dial" id="d-rpm"><svg role="img" aria-label="Revoluciones"></svg></div>
   <div class="dial" id="d-speed"><svg role="img" aria-label="Velocidad"></svg></div>
@@ -447,14 +503,24 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
 
 <!-- ===================== INFORMACIÓN ===================== -->
 <main id="view-info" class="info" role="tabpanel" aria-labelledby="tab-info" hidden>
-  <div class="info-inner">
-    <div class="toolbar">
+  <div class="info-bar">
+    <div class="info-bar-in">
+      <span class="lbl">Periodo de los gráficos</span>
       <div class="seg" id="winSeg" role="group" aria-label="Periodo de los gráficos">
         <button type="button" data-win="60">1 min</button>
         <button type="button" data-win="300">5 min</button>
         <button type="button" data-win="900">15 min</button>
         <button type="button" data-win="0">Sesión</button>
       </div>
+      <nav class="jump" aria-label="Ir a la sección">
+        <button type="button" data-jump="sec-dtc">Códigos</button>
+        <button type="button" data-jump="sec-trips">Recorridos</button>
+        <button type="button" data-jump="sec-ind">Indicadores</button>
+      </nav>
+    </div>
+  </div>
+  <div class="info-inner">
+    <div class="toolbar">
       <div class="sess" id="sess">—</div>
       <button class="btn" id="csvBtn" type="button">Descargar CSV de la sesión</button>
     </div>
@@ -502,7 +568,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       </div>
     </section>
 
-    <section>
+    <section id="sec-ind">
       <div class="sec-head"><h2>Indicadores</h2><span class="sub" id="indSub">—</span></div>
       <div class="ind-grid" id="indGrid"></div>
     </section>
@@ -534,6 +600,40 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       <button class="btn" id="installBtn" type="button" hidden>Instalar como app</button>
     </div>
     <p class="hint">El panel lee el carro mientras está en pantalla: completa, dividida o con Google Maps flotando encima. Si queda detrás de otra app, se reconecta solo al volver.</p>
+  </div>
+</dialog>
+
+<!-- ===================== AJUSTES ===================== -->
+<dialog id="setDlg" class="sheet" aria-labelledby="setTitle">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2 id="setTitle">Ajustes</h2>
+      <button class="icon-btn" id="setClose" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div><span class="set-k">Tema de colores</span><div class="themes" id="themeGrid"></div></div>
+    <div class="set-row">
+      <div><b>Sonido de alerta de fallas</b><span class="sub">Doble pitido cuando la ECU registra un código nuevo</span></div>
+      <button class="toggle" id="soundBtn" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path id="soundOff" d="M3 3l18 18" hidden/></svg>
+        <span id="soundTxt">Activado</span>
+      </button>
+    </div>
+    <div class="set-row">
+      <div><b>Espacio para Google Maps</b><span class="sub">Con la tablet horizontal, deja libre la esquina de abajo a la derecha para la ventana flotante</span></div>
+      <button class="toggle" id="holeBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><rect x="12" y="13" width="10" height="7" rx="2"/></svg>
+        <span id="holeTxt">No</span>
+      </button>
+    </div>
+    <div class="set-row">
+      <div><b>Pantalla completa</b><span class="sub">Oculta las barras de Android</span></div>
+      <button class="toggle" id="fsBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span id="fsTxt">Activar</span>
+      </button>
+    </div>
   </div>
 </dialog>
 
@@ -1388,18 +1488,27 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   const minis = [new Mini('m-thr', dials[2]), new Mini('m-cool', dials[3]), new Mini('m-batt', dials[4])];
 
   // ---------------- aviso de fallas (Conducción) ----------------
-  let dtcSig = '';
+  // La franja roja se puede cerrar con la X; vuelve a salir si aparece un código distinto (o pasadas 12 h).
+  // El botón de arriba sigue mostrando la falla y lleva al detalle.
+  let dtcSig = '', alertOff = null;
+  try { alertOff = JSON.parse(store.get('clio-alert-off', 'null')); } catch (e) {}
+  const alertKey = (act, milOn) => act.length ? act.map(a => a.code).sort().join(',') : (milOn ? 'MIL' : '');   // los códigos mandan
+  const alertClosed = (act, milOn) => !!alertOff && alertOff.key === alertKey(act, milOn) && Date.now() - alertOff.t < 12 * 3600e3;
+  function setDtcBtn(kind, full, short) {
+    const el = $('dtcChip');
+    setChip(el, kind, short); el.title = full; el.setAttribute('aria-label', full);
+  }
   function renderDtc() {
     const d = S.dtc || {}, act = d.active || [], milOn = !!(d.mil && d.mil.on);
-    const sig = [d.checked_at ? 1 : 0, milOn ? 1 : 0, ...act.map(a => a.code)].join(',');
+    const sig = [d.checked_at ? 1 : 0, milOn ? 1 : 0, alertClosed(act, milOn) ? 1 : 0, ...act.map(a => a.code)].join(',');
     if (sig === dtcSig) return;
     dtcSig = sig;
     const n = act.length, txt = n === 1 ? '1 código de falla' : n + ' códigos de falla';
-    if (!d.checked_at) setChip($('dtcChip'), '', 'Revisando códigos…');
-    else if (n) setChip($('dtcChip'), 'critical', txt);
-    else if (milOn) setChip($('dtcChip'), 'critical', 'Check engine');
-    else setChip($('dtcChip'), 'good', 'Sin códigos');
-    const show = n > 0 || milOn;
+    if (!d.checked_at) setDtcBtn('', 'Revisando códigos de falla…', '');
+    else if (n) setDtcBtn('critical', txt, String(n));
+    else if (milOn) setDtcBtn('critical', 'Luz check engine encendida', '');
+    else setDtcBtn('good', 'Sin códigos de falla', '');
+    const show = (n > 0 || milOn) && !alertClosed(act, milOn);
     $('alert').hidden = !show;
     $('view-drive').classList.toggle('has-alert', show);
     layoutHole();
@@ -1414,6 +1523,13 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     if (d.checked_at) prevCodes = codes;
     renderDtcActive();
   }
+  $('alertClose').onclick = e => {
+    e.stopPropagation();   // no abrir el detalle
+    const d = S.dtc || {};
+    alertOff = { key: alertKey(d.active || [], !!(d.mil && d.mil.on)), t: Date.now() };
+    store.set('clio-alert-off', JSON.stringify(alertOff));
+    renderDtc();
+  };
   function notifyNew() {
     const al = $('alert'); al.classList.remove('flash'); void al.offsetWidth; al.classList.add('flash');
     beep();
@@ -1436,13 +1552,53 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
       o.connect(g).connect(audio.destination); o.start(t + d); o.stop(t + d + 0.25);
     }
   }
-  function renderSound() { $('soundBtn').setAttribute('aria-pressed', soundOn); $('soundOff').hidden = soundOn; }
+  function renderSound() {
+    $('soundBtn').setAttribute('aria-pressed', soundOn); $('soundOff').hidden = soundOn;
+    $('soundTxt').textContent = soundOn ? 'Activado' : 'Silenciado';
+  }
   $('soundBtn').onclick = () => { soundOn = !soundOn; store.set('clio-sound', soundOn ? '1' : '0'); renderSound(); unlockAudio(); if (soundOn) beep(); };
   renderSound();
 
   $('fsBtn').onclick = () => {
     if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
   };
+  function renderFs() { const on = !!document.fullscreenElement; $('fsBtn').setAttribute('aria-pressed', on); $('fsTxt').textContent = on ? 'Salir' : 'Activar'; }
+  document.addEventListener('fullscreenchange', renderFs);
+  renderFs();
+
+  // ---------------- hora y día (arriba, en las dos pestañas) ----------------
+  const LOC = (navigator.languages || []).find(l => /^es\b/i.test(l)) || 'es-CO';
+  const fTime = new Intl.DateTimeFormat(LOC, { hour: 'numeric', minute: '2-digit' });
+  const fWd = new Intl.DateTimeFormat(LOC, { weekday: 'short' }), fMon = new Intl.DateTimeFormat(LOC, { month: 'short' });
+  let clockMin = -1;
+  function renderClock() {
+    const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+    if (m === clockMin) return;
+    clockMin = m;
+    const parts = fTime.formatToParts(d), per = parts.find(x => x.type === 'dayPeriod');
+    const hm = parts.filter(x => x.type !== 'dayPeriod').map(x => x.value).join('').trim();
+    $('clkTime').innerHTML = esc(hm) + (per ? `<small>${esc(per.value)}</small>` : '');
+    const cap = t => t.replace(/\./g, '').replace(/^./, c => c.toUpperCase());
+    $('clkDate').textContent = `${cap(fWd.format(d))} ${d.getDate()} ${fMon.format(d).replace(/\./g, '')}`;
+  }
+  renderClock();
+  setInterval(renderClock, 1000);
+
+  // ---------------- temas de color ----------------
+  // Cada tema trae su escala de 5 tonos para la ruta del mapa (validadas para fondo oscuro, una sola tonalidad).
+  const THEMES = {
+    azul:     { name: 'Azul',     acc: '#3987e5', track: '#183150', bg: '#1a1a19', ramp: ['#184f95', '#256abf', '#3987e5', '#6da7ec', '#b7d3f6'] },
+    verde:    { name: 'Verde',    acc: '#2aa58a', track: '#143a2f', bg: '#161c19', ramp: ['#17624f', '#1f8268', '#2aa58a', '#62c4ad', '#acdfd2'] },
+    rojo:     { name: 'Rojo',     acc: '#d6496a', track: '#46202a', bg: '#1d1617', ramp: ['#922b43', '#b33853', '#d6496a', '#e67d95', '#f3bccb'] },
+    amarillo: { name: 'Amarillo', acc: '#d4b04a', track: '#3d3318', bg: '#1c1a14', ramp: ['#6e5719', '#977a28', '#d4b04a', '#e2c879', '#f1e3b6'] },
+  };
+  let theme = THEMES[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : 'azul';
+  $('themeGrid').innerHTML = Object.entries(THEMES).map(([k, t]) =>
+    `<button type="button" class="theme-b" data-theme="${k}" style="--th-acc:${t.acc};--th-track:${t.track};--th-bg:${t.bg}"><span class="sw"></span>${t.name}</button>`).join('');
+  for (const b of document.querySelectorAll('.theme-b')) b.onclick = () => applyTheme(b.dataset.theme);
+  $('setBtn').onclick = () => $('setDlg').showModal();
+  $('setClose').onclick = () => $('setDlg').close();
+  $('setDlg').addEventListener('click', e => { if (e.target === $('setDlg')) $('setDlg').close(); });
 
   // ---------------- navegación: Google Maps / Waze ----------------
   // La navegación la hace la app (voz, tráfico, desvíos). El panel solo la abre con el destino elegido y,
@@ -1560,7 +1716,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   function setReserve(on) {
     reserve = on; store.set('clio-hole', on ? '1' : '0');
     $('view-drive').classList.toggle('reserve', on);
-    $('holeBtn').setAttribute('aria-pressed', on);
+    $('holeBtn').setAttribute('aria-pressed', on); $('holeTxt').textContent = on ? 'Sí' : 'No';
     layoutHole();
   }
   $('holeBtn').onclick = () => setReserve(!reserve);
@@ -1587,7 +1743,8 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
 
   // ---------------- conexión con el adaptador ----------------
   function setPill(kind, text, el = $('conn')) {
-    el.className = 'pill ' + kind; el.querySelector('span:last-child').textContent = text; el.title = text;
+    el.className = (el.id === 'conn' ? 'tb-btn conn ' : 'pill ') + kind;
+    el.querySelector('span:last-child').textContent = text; el.title = text; el.setAttribute('aria-label', text);
   }
   function connView() {
     const s = S.status || '';
@@ -1928,11 +2085,27 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   }
 
   // ---------------- Información: recorridos ----------------
-  const RAMP = ['#184f95', '#256abf', '#3987e5', '#6da7ec', '#b7d3f6'];   // azul ordinal (validado sobre fondo oscuro)
+  let RAMP = THEMES[theme].ramp;   // escala ordinal del tema (validada sobre fondo oscuro)
   const BINS = [20, 40, 60, 90], BIN_LBL = ['< 20', '20–40', '40–60', '60–90', '> 90'];
   const speedBin = k => { let i = 0; if (k != null) while (i < BINS.length && k >= BINS[i]) i++; return i; };
-  $('speedLegend').innerHTML = '<span>Velocidad, km/h:</span>' + RAMP.map((c, i) => `<span class="sw"><i style="background:${c}"></i>${BIN_LBL[i]}</span>`).join('') +
-    '<span class="mk"><span class="dtc-pin" style="width:16px;height:16px;font-size:10px;border-width:1px">!</span>Código de falla</span>';
+  function renderLegend() {
+    $('speedLegend').innerHTML = '<span>Velocidad, km/h:</span>' + RAMP.map((c, i) => `<span class="sw"><i style="background:${c}"></i>${BIN_LBL[i]}</span>`).join('') +
+      '<span class="mk"><span class="dtc-pin" style="width:16px;height:16px;font-size:10px;border-width:1px">!</span>Código de falla</span>';
+  }
+  renderLegend();
+  function applyTheme(t) {
+    theme = THEMES[t] ? t : 'azul';
+    store.set('clio-theme', theme);
+    document.documentElement.dataset.theme = theme;
+    for (const k in cssCache) delete cssCache[k];   // los colores se leen de nuevo del tema
+    for (const b of document.querySelectorAll('.theme-b')) b.setAttribute('aria-pressed', b.dataset.theme === theme);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', css('--page'));
+    for (const d of dials) d.lastStat = null;
+    for (const m of minis) m.key = null;
+    RAMP = THEMES[theme].ramp; renderLegend();
+    if (tab === 'info') updateInfo();
+    if (map) drawTrip(false);
+  }
   const hm = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + p2(m % 60) + ' min'; };
   const dayLbl = t => {
     const d = new Date(t * 1000), n = new Date();
@@ -2005,7 +2178,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
     const pts = selPts;
     if (!pts.length) { proj = []; return; }
     const lls = pts.map(p => [p[1], p[2]]), line = c => ({ color: c, weight: 4, opacity: 1, interactive: false, lineJoin: 'round', lineCap: 'round' });
-    L.polyline(lls, { color: '#0d0d0d', weight: 8, opacity: 0.75, interactive: false, lineJoin: 'round' }).addTo(routeLayer);   // borde para separar del mapa
+    L.polyline(lls, { color: css('--page'), weight: 8, opacity: 0.75, interactive: false, lineJoin: 'round' }).addTo(routeLayer);   // borde para separar del mapa
     let run = [lls[0]], bin = speedBin(pts[Math.min(1, pts.length - 1)][3]);
     for (let i = 1; i < pts.length; i++) {   // tramos del mismo color seguidos van en una sola línea
       const b = speedBin(pts[i][3]);
@@ -2169,6 +2342,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   for (const b of document.querySelectorAll('.tab')) b.onclick = () => setTab(b.dataset.tab);
   $('dtcChip').onclick = () => { setTab('info'); $('sec-dtc').scrollIntoView({ behavior: 'smooth' }); };
   $('alert').onclick = $('dtcChip').onclick;   // toda la alerta (incluido «Ver detalle») lleva al detalle
+  for (const b of document.querySelectorAll('[data-jump]')) b.onclick = () => $(b.dataset.jump).scrollIntoView({ behavior: 'smooth' });
   function renderWin() { for (const b of document.querySelectorAll('#winSeg button')) b.setAttribute('aria-pressed', +b.dataset.win === WIN); }
   for (const b of document.querySelectorAll('#winSeg button')) b.onclick = () => { WIN = +b.dataset.win; store.set('clio-win', WIN); renderWin(); updateInfo(); };
   renderWin();
@@ -2191,6 +2365,7 @@ td.empty { color: var(--muted); text-align: center; padding: 18px; }
   window.addEventListener('resize', () => { if (tab === 'info') updateInfo(); });
 
   const initial = location.hash === '#informacion' ? 'info' : location.hash === '#conduccion' ? 'drive' : store.get('clio-tab', 'drive');
+  applyTheme(theme);
   setTab(initial);
   renderDtcLog();
   renderConn();
